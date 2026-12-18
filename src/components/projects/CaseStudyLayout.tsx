@@ -1,0 +1,48 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { useActiveSection } from '@/hooks/useActiveSection'
+import { cx } from '@/lib/cx'
+
+export interface TocItem { id: string; label: string }
+
+export function CaseStudyLayout({ toc, children }: { toc: TocItem[]; children: ReactNode }) {
+  const active = useActiveSection(toc.map((t) => t.id))
+  return (
+    <div className="container section--tight">
+      <div className="cs-layout">
+        <nav className="cs-toc" aria-label="On this page">
+          {toc.map((t) => (<a key={t.id} href={`#${t.id}`} className={cx(active === t.id && 'is-active')}>{t.label}</a>))}
+        </nav>
+        <div>{children}</div>
+      </div>
+    </div>
+  )
+}
+
+export function CsSection({ id, title, lead, children }: { id: string; title: string; lead?: ReactNode; children: ReactNode }) {
+  return (
+    <section id={id} className="cs-section" aria-labelledby={`${id}-h`}>
+      <h2 id={`${id}-h`}>{title}</h2>
+      {lead && <p className="lead">{lead}</p>}
+      {children}
+    </section>
+  )
+}
+
+export function CsHero({ crumb, category, title, lead, meta, tags, visual }: { crumb: string; category: string; title: string; lead: string; meta: { l: string; v: string }[]; tags?: ReactNode; visual?: ReactNode }) {
+  return (
+    <header className="cs-hero">
+      <div className="container">
+        <div className="crumbs"><Link to="/">Home</Link><span>/</span><Link to="/#projects">Projects</Link><span>/</span><span>{crumb}</span></div>
+        <div className="mono tiny" style={{ color: 'var(--accent-2)', letterSpacing: '.08em', marginTop: 22 }}>{category}</div>
+        <h1>{title}</h1>
+        <p className="lead">{lead}</p>
+        {tags && <div style={{ marginTop: 18 }}>{tags}</div>}
+        {visual && <div style={{ marginTop: 28 }}>{visual}</div>}
+        <div className="cs-meta">
+          {meta.map((m) => (<div key={m.l}><div className="l">{m.l}</div><div className="v">{m.v}</div></div>))}
+        </div>
+      </div>
+    </header>
+  )
+}
