@@ -1,41 +1,59 @@
 import { idempotency, sagaTopics } from '@/data/securepay'
+import { DiagramScroll } from '@/components/ui/DiagramScroll'
 import { Accordion } from '@/components/ui/Accordion'
 import { Notice } from '@/components/ui/Notice'
 
 /** Saga state machine, mirroring TransactionState.java in payment-service. */
 export function StateMachine() {
   const w = 134
-  const X = (i: number) => 10 + i * 156
+  const mono = 'IBM Plex Mono, monospace'
   const box = (x: number, y: number, t: string, tone: string, bw = w) => (
     <g key={t}>
       <rect x={x} y={y} width={bw} height="44" rx="8" fill="#101827" stroke={tone} strokeWidth="1.4" />
-      <text x={x + bw / 2} y={y + 27} textAnchor="middle" fill="#f5f7fa" fontSize="10" fontFamily="JetBrains Mono, monospace">{t}</text>
+      <text x={x + bw / 2} y={y + 27} textAnchor="middle" fill="#f5f7fa" fontSize="10.5" fontFamily={mono}>{t}</text>
     </g>
   )
   const arrow = (d: string, c = '#3a4c70') => <path d={d} fill="none" stroke={c} strokeWidth="1.5" markerEnd="url(#ah)" />
-  const top = ['INITIATED', 'POSTING', 'COMPLETED', 'COMPENSATION_PENDING', 'COMPENSATING', 'REVERSED']
-  const tones = ['#4f8cff', '#4f8cff', '#16b886', '#e3a64a', '#e3a64a', '#25c6da']
+  const label = (x: number, y: number, t: string, c: string, anchor: 'start' | 'end' | 'middle' = 'start') => (
+    <text x={x} y={y} textAnchor={anchor} fill={c} fontSize="10.5" fontFamily={mono}>{t}</text>
+  )
   return (
-    <div className="seq card" style={{ padding: 18 }}>
-      <svg viewBox="0 0 940 262" role="img" aria-label="Saga state machine. Main path: INITIATED, POSTING, COMPLETED, COMPENSATION_PENDING, COMPENSATING, REVERSED. A confirmed ledger refusal ends in FAILED. An unconfirmed outcome after bounded retries ends in MANUAL_REVIEW.">
-        <defs>
-          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7b92" /></marker>
-        </defs>
-        {top.map((t, i) => box(X(i), 24, t, tones[i]))}
-        {top.slice(0, -1).map((_, i) => arrow(`M${X(i) + w} 46 H${X(i + 1)}`))}
-        {box(10, 176, 'FAILED', '#e5646e', 134)}
-        {arrow('M77 68 V176', '#e5646e')}
-        {arrow('M190 68 V198 H144', '#e5646e')}
-        <text x="86" y="124" fill="#e5646e" fontSize="10" fontFamily="JetBrains Mono, monospace">refused</text>
-        <text x="198" y="150" fill="#e5646e" fontSize="10" fontFamily="JetBrains Mono, monospace">ledger confirmed</text>
-        <text x="198" y="163" fill="#e5646e" fontSize="10" fontFamily="JetBrains Mono, monospace">it posted nothing</text>
-        {box(440, 176, 'MANUAL_REVIEW', '#e3a64a', 200)}
-        <path d="M233 68 V118 H695 V68" fill="none" stroke="#e3a64a" strokeWidth="1.3" strokeDasharray="5 4" />
-        <path d="M545 68 V118" fill="none" stroke="#e3a64a" strokeWidth="1.3" strokeDasharray="5 4" />
-        {arrow('M540 118 V176', '#e3a64a')}
-        <text x="520" y="138" textAnchor="end" fill="#e3a64a" fontSize="10" fontFamily="JetBrains Mono, monospace">unconfirmed outcome after</text><text x="520" y="151" textAnchor="end" fill="#e3a64a" fontSize="10" fontFamily="JetBrains Mono, monospace">bounded retries, never FAILED</text>
-        <text x="540" y="236" textAnchor="middle" fill="#9ba9bb" fontSize="10" fontFamily="JetBrains Mono, monospace">an operator retries the step or records what the ledger shows</text>
-      </svg>
+    <div className="card" style={{ padding: 18 }}>
+      <DiagramScroll minWidth={760} label="Saga state machine">
+        <svg viewBox="0 0 940 350" role="img" aria-label="Saga state machine. Normal payment: INITIATED, POSTING, COMPLETED. A ledger refusal ends in FAILED. A separate reversal path starts only from COMPLETED after an approved reversal request: COMPENSATION_PENDING, COMPENSATING, REVERSED. An unconfirmed outcome after bounded retries goes to MANUAL_REVIEW.">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7b92" /></marker>
+          </defs>
+          {label(10, 14, 'NORMAL PAYMENT', '#4f8cff')}
+          {box(10, 56, 'INITIATED', '#4f8cff')}
+          {box(190, 56, 'POSTING', '#4f8cff')}
+          {box(370, 56, 'COMPLETED', '#16b886')}
+          {arrow('M144 78 H190')}
+          {arrow('M324 78 H370')}
+          {box(790, 56, 'FAILED', '#e5646e')}
+          <path d="M77 56 V30 H790" fill="none" stroke="#e5646e" strokeWidth="1.4" />
+          <path d="M257 56 V30" fill="none" stroke="#e5646e" strokeWidth="1.4" />
+          {arrow('M857 30 V56', '#e5646e')}
+          {label(560, 22, 'refused: nothing was posted', '#e5646e', 'middle')}
+
+          {label(10, 168, 'REVERSAL PATH, SEPARATE', '#e3a64a')}
+          {label(10, 184, 'Starts only from COMPLETED', '#9ba9bb')}
+          {arrow('M437 100 V176', '#e3a64a')}
+          {label(447, 140, 'reversal requested by an operator,', '#e3a64a')}
+          {label(447, 154, 'approved by a different person', '#e3a64a')}
+          {box(370, 176, 'COMPENSATION_PENDING', '#e3a64a')}
+          {box(550, 176, 'COMPENSATING', '#e3a64a')}
+          {box(730, 176, 'REVERSED', '#25c6da')}
+          {arrow('M504 198 H550')}
+          {arrow('M684 198 H730')}
+
+          {box(730, 280, 'MANUAL_REVIEW', '#e3a64a', 190)}
+          <path d="M257 100 V302 H730" fill="none" stroke="#e3a64a" strokeWidth="1.3" strokeDasharray="5 4" markerEnd="url(#ah)" />
+          <path d="M437 220 V302" fill="none" stroke="#e3a64a" strokeWidth="1.3" strokeDasharray="5 4" />
+          <path d="M617 220 V302" fill="none" stroke="#e3a64a" strokeWidth="1.3" strokeDasharray="5 4" />
+          {label(268, 322, 'unconfirmed after bounded retries: never FAILED, an operator decides', '#e3a64a')}
+        </svg>
+      </DiagramScroll>
     </div>
   )
 }
@@ -44,7 +62,7 @@ export function SagaSection() {
   return (
     <div>
       <StateMachine />
-      <p className="muted small" style={{ margin: '10px 2px 24px' }}>Eight states, with transitions enforced in the enum itself rather than edited freely. The top row is the main path; a reversal is a separate, approved path from COMPLETED, not an automatic rollback.</p>
+      <p className="muted small" style={{ margin: '10px 2px 24px' }}>Eight states, with allowed transitions enforced in the enum itself. A normal payment never enters the reversal path; it starts only when a reversal is requested for a COMPLETED payment and approved by a second person.</p>
       {sagaTopics.map((t, i) => (
         <Accordion key={t.id} num={`0${i + 1}`} title={t.title} defaultOpen={i === 0}>
           <div className="acc__grid"><div className="full"><ul>{t.body.map((b) => (<li key={b}>{b}</li>))}</ul></div></div>

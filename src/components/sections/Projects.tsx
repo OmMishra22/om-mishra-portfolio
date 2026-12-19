@@ -1,20 +1,20 @@
 import { ArrowUpRight, Check, Lock } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { enterprise, otherWork, projects } from '@/data/projects'
+import { enterprise, projects } from '@/data/projects'
 import { MiniArchitecture } from '@/components/architecture/MiniArchitecture'
 import { Reveal } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
-import { FlowStrip } from '@/components/ui/FlowStrip'
+import { trackEvent } from '@/lib/analytics'
 
 export function Projects() {
   const p = projects[0]
   return (
     <Section
-      id="projects" num="03" eyebrow="Projects" title="What I’ve built, and where I’ve worked."
-      lead="One independent platform project with a full case study, a short note on my professional banking work, and a database design project."
+      id="projects" num="03" eyebrow="Projects" title="Projects."
+      lead="One project I built on my own, with a full case study, and a short note on my work at Profinch."
     >
       <Reveal>
-        <Link to={p.path} className="proj-card proj-card--flag" aria-label={`${p.name}: open case study`}>
+        <Link to={p.path} className="proj-card proj-card--flag" aria-label={`${p.name}: open case study`} onClick={() => trackEvent("securepay_case_study_open", { location: "projects_section" })}>
           <div className="proj-card__body">
             <div className="proj-card__cat">FEATURED · {p.category}</div>
             <h3>{p.name}</h3>
@@ -31,7 +31,6 @@ export function Projects() {
           <div className="proj-card__aside">
             <div className="label">Service topology</div>
             <MiniArchitecture />
-            <FlowStrip caption="Saga: main path and exits" rows={[[{ label: 'INITIATED' }, { label: 'POSTING' }, { label: 'COMPLETED', tone: 'ok' }], [{ label: 'FAILED', tone: 'bad' }, { label: 'MANUAL_REVIEW' }, { label: 'REVERSED' }]]} />
           </div>
         </Link>
       </Reveal>
@@ -46,14 +45,6 @@ export function Projects() {
         </div>
       </Reveal>
 
-      <Reveal delay={0.1}>
-        <div className="other-work">
-          <div>
-            <strong>Also: {otherWork.name}.</strong> {otherWork.body}
-            <ul className="tag-row" style={{ marginTop: 12 }}>{otherWork.entities.map((e) => (<li className="chip" key={e}>{e}</li>))}</ul>
-          </div>
-        </div>
-      </Reveal>
     </Section>
   )
 }

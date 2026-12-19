@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Check, Circle, ExternalLink, Lock } from 'lucide-react'
 import {
-  REPO_URL, apiExamples, challenges, eventSteps, ledgerRules, ledgerSql, makerChecker, makerCheckerNote, notClaimed, observability, openItems,
-  outcomes, quality, reconciliation, roadmap, roles, runSteps, scripts, securityLayers, services, stack, type ServiceId,
+  REPO_URL, apiExamples, challenges, endpointMethod, endpointStats, eventSteps, ledgerRules, ledgerSql, makerChecker, makerCheckerNote, notClaimed, observability, openItems,
+  quality, reconciliation, roadmap, roles, runSteps, scripts, securityLayers, services, type ServiceId,
 } from '@/data/securepay'
 import { ServiceDiagram } from '@/components/architecture/ServiceDiagram'
 import { Accordion } from '@/components/ui/Accordion'
 import { CodeBlock } from '@/components/ui/CodeBlock'
 import { Notice } from '@/components/ui/Notice'
+import { SagaSection } from './SagaSection'
 
 const exposureTag = { public: ['Public', 'tag--ok'], internal: ['Internal', 'tag--cyan'], external: ['External', 'tag--cyan'] } as const
 
@@ -39,37 +40,51 @@ export function ArchitectureExplorer2() {
   )
 }
 
-export function LedgerSection() {
+export function CorrectnessSection() {
   return (
     <div>
-      <div className="grid grid-3">
-        {ledgerRules.map((r) => (<div className="card" key={r.t}><h3>{r.t}</h3><p className="muted small">{r.d}</p></div>))}
-      </div>
-      <div style={{ marginTop: 18 }}>
-        <CodeBlock label="From ledger-service: V1__double_entry_ledger.sql (abridged)" code={ledgerSql} />
-      </div>
+      <SagaSection />
+      <div className="label" style={{ margin: '32px 0 10px' }}>The mechanisms behind it</div>
+      <Accordion num="A" title="Double-entry ledger">
+        <div className="grid grid-3">
+          {ledgerRules.map((r) => (<div className="card" key={r.t}><h4>{r.t}</h4><p className="muted small">{r.d}</p></div>))}
+        </div>
+        <div style={{ marginTop: 16 }}><CodeBlock label="From ledger-service: V1__double_entry_ledger.sql (abridged)" code={ledgerSql} /></div>
+      </Accordion>
+      <Accordion num="B" title="Maker-checker approvals">
+        <div className="grid grid-3">
+          {makerChecker.map((m) => (<div className="card" key={m.t}><h4>{m.t}</h4><p className="muted small">{m.d}</p></div>))}
+        </div>
+        <p className="muted small" style={{ margin: '12px 2px 0' }}>{makerCheckerNote}</p>
+      </Accordion>
+      <Accordion num="C" title="Events: outbox to Kafka">
+        <ol className="steps">
+          {eventSteps.map((e, i) => (<li key={e.t}><span className="steps__n">0{i + 1}</span><div><h4>{e.t}</h4><p>{e.d}</p></div></li>))}
+        </ol>
+      </Accordion>
+      <Accordion num="D" title="Reconciliation">
+        <div className="grid grid-2">
+          {reconciliation.map((r) => (<div className="card" key={r.t}><h4>{r.t}</h4><p className="muted small">{r.d}</p></div>))}
+        </div>
+      </Accordion>
     </div>
   )
 }
 
-export function ControlsSection() {
+export function EndpointsSection() {
   return (
     <div>
-      <div className="label">Maker-checker</div>
-      <div className="grid grid-3">
-        {makerChecker.map((m) => (<div className="card" key={m.t}><h3>{m.t}</h3><p className="muted small">{m.d}</p></div>))}
+      <div className="table-wrap" role="region" aria-label="REST endpoints by service" tabIndex={0}>
+        <table className="ep">
+          <thead><tr><th>Service</th><th>Endpoints</th><th>Via gateway</th><th>Internal only</th><th>What they cover</th></tr></thead>
+          <tbody>
+            {endpointStats.map((e) => (<tr key={e.service}><th scope="row">{e.service}</th><td>{e.total}</td><td>{e.gateway}</td><td>{e.internal}</td><td>{e.does}</td></tr>))}
+            <tr className="ep__sum"><th scope="row">Total</th><td>{endpointStats.reduce((a, e) => a + e.total, 0)}</td><td>{endpointStats.reduce((a, e) => a + e.gateway, 0)}</td><td>{endpointStats.reduce((a, e) => a + e.internal, 0)}</td><td /></tr>
+          </tbody>
+        </table>
       </div>
-      <p className="muted small" style={{ margin: '12px 2px 28px' }}>{makerCheckerNote}</p>
-
-      <div className="label">Events: transactional outbox to Kafka</div>
-      <ol className="steps">
-        {eventSteps.map((e, i) => (<li key={e.t}><span className="steps__n">0{i + 1}</span><div><h4>{e.t}</h4><p>{e.d}</p></div></li>))}
-      </ol>
-
-      <div className="label" style={{ marginTop: 28 }}>Reconciliation</div>
-      <div className="grid grid-2">
-        {reconciliation.map((r) => (<div className="card" key={r.t}><h3>{r.t}</h3><p className="muted small">{r.d}</p></div>))}
-      </div>
+      <p className="muted small" style={{ margin: '12px 2px 26px' }}><strong>How I counted.</strong> {endpointMethod}</p>
+      <ApiSection />
     </div>
   )
 }
@@ -85,34 +100,6 @@ export function SecuritySection() {
           </div>
         ))}
       </div>
-      <div className="grid grid-2" style={{ marginTop: 20, alignItems: 'start' }}>
-        <div className="card">
-          <h3>Known open items</h3>
-          <p className="muted small">Listed in the repository’s own security review, in priority order.</p>
-          <ul className="road" style={{ gridTemplateColumns: 'minmax(0,1fr)', marginTop: 10 }}>
-            {openItems.map((o) => (<li key={o}><Circle size={10} aria-hidden />{o}</li>))}
-          </ul>
-        </div>
-        <div className="card">
-          <h3>Not claimed</h3>
-          <ul className="road" style={{ gridTemplateColumns: 'minmax(0,1fr)', marginTop: 10 }}>
-            {notClaimed.map((o) => (<li key={o}><Circle size={10} aria-hidden />{o}</li>))}
-          </ul>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-export function StackSection() {
-  return (
-    <div className="stack">
-      {stack.map((g) => (
-        <div className="card" key={g.group}>
-          <h4>{g.group}</h4>
-          <div className="tag-row">{g.items.map((i) => (<span className="chip" key={i}>{i}</span>))}</div>
-        </div>
-      ))}
     </div>
   )
 }
@@ -179,7 +166,7 @@ export function RunSection() {
       <ol className="steps">
         {runSteps.map((e, i) => (<li key={e.t}><span className="steps__n">0{i + 1}</span><div><h4>{e.t}</h4><p>{e.d}</p></div></li>))}
       </ol>
-      <div className="grid grid-2" style={{ marginTop: 22, alignItems: 'start' }}>
+      <div style={{ marginTop: 18 }}><Accordion title="Scripts and roles"><div className="grid grid-2" style={{ alignItems: 'start' }}>
         <div className="card">
           <h3>Scripts</h3>
           <dl className="defs">{scripts.map((s) => (<div key={s.n}><dt className="mono">{s.n}</dt><dd>{s.d}</dd></div>))}</dl>
@@ -189,7 +176,7 @@ export function RunSection() {
           <h3>Roles</h3>
           <dl className="defs">{roles.map((s) => (<div key={s.r}><dt className="mono">{s.r}</dt><dd>{s.d}</dd></div>))}</dl>
         </div>
-      </div>
+      </div></Accordion></div>
       <p style={{ marginTop: 20 }}>
         <a className="btn" href={REPO_URL} target="_blank" rel="noopener noreferrer">View the repository <ExternalLink size={15} aria-hidden /></a>
       </p>
@@ -197,18 +184,21 @@ export function RunSection() {
   )
 }
 
-export function OutcomesSection() {
+export function LimitsSection() {
   return (
-    <div className="grid grid-2" style={{ alignItems: 'start' }}>
+    <div className="grid grid-3" style={{ alignItems: 'start' }}>
       <div className="card">
-        <h3>What it delivers</h3>
-        <ul className="outcomes">{outcomes.map((o) => (<li key={o}><Check size={16} aria-hidden />{o}</li>))}</ul>
+        <h3>Not claimed</h3>
+        <ul className="road" style={{ gridTemplateColumns: 'minmax(0,1fr)', marginTop: 10 }}>{notClaimed.map((o) => (<li key={o}><Circle size={10} aria-hidden />{o}</li>))}</ul>
+      </div>
+      <div className="card">
+        <h3>Known open items</h3>
+        <p className="muted small">From the repository’s own security review.</p>
+        <ul className="road" style={{ gridTemplateColumns: 'minmax(0,1fr)', marginTop: 10 }}>{openItems.map((o) => (<li key={o}><Circle size={10} aria-hidden />{o}</li>))}</ul>
       </div>
       <div className="card card--flat" style={{ borderStyle: 'dashed' }}>
         <h3>Next steps <span className="tag tag--warn" style={{ marginLeft: 8, verticalAlign: 'middle' }}>Not built yet</span></h3>
-        <ul className="road" style={{ marginTop: 14, gridTemplateColumns: 'minmax(0,1fr)' }}>
-          {roadmap.map((r) => (<li key={r}><Circle size={10} aria-hidden />{r}</li>))}
-        </ul>
+        <ul className="road" style={{ gridTemplateColumns: 'minmax(0,1fr)', marginTop: 14 }}>{roadmap.map((r) => (<li key={r}><Circle size={10} aria-hidden />{r}</li>))}</ul>
       </div>
     </div>
   )

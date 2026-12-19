@@ -360,15 +360,6 @@ export const challenges: Challenge[] = [
     lessons: 'Money correctness is mostly about removing classes of bug (floats, races, guessing on timeouts), not patching instances.',
   },
   {
-    id: 'consistency',
-    title: 'Consistency without a distributed transaction',
-    problem: 'A transfer spans services, and a debit and a credit can never be one atomic operation across two network calls.',
-    approach: 'A single balanced journal for the money movement, and a persistent saga around it with leases, bounded retries, a recovery worker and a MANUAL_REVIEW state for anything unconfirmed.',
-    tradeoffs: ['Centralised orchestration is easy to reason about but makes payment-service the coordinator.', 'Compensation is eventual, not atomic, and a reversal can itself be refused.'],
-    outcome: 'Parallel-payment and replay tests in the e2e suite check that money is conserved and no balance goes negative.',
-    lessons: 'Decide what an unknown outcome means before writing the happy path.',
-  },
-  {
     id: 'concurrency',
     title: 'Concurrent payments from one account',
     problem: 'A balance check in one service and a debit in another is a check-then-act race: parallel payments could overspend.',
@@ -376,15 +367,6 @@ export const challenges: Challenge[] = [
     tradeoffs: ['Payments from one hot account queue on its lock, which caps throughput for that account.', 'Reading under REPEATABLE READ meant ordering the lock before the lookup.'],
     outcome: 'The e2e suite fires twelve payments at once against an account that can afford seven, and asserts no overspend and conserved money.',
     lessons: 'Correctness under concurrency has to be tested with real parallel requests, not argued.',
-  },
-  {
-    id: 'twopeople',
-    title: 'Maker-checker that survives races',
-    problem: 'Approvals that check “maker is not checker” in application code can be raced or bypassed.',
-    approach: 'The decision is a single conditional UPDATE in the owning service: pending, unexpired, and maker different from checker. At most one pending request per payment is enforced by a unique key over a generated column.',
-    tradeoffs: ['Keeping approvals next to the thing they guard avoids a generic approval service, at the cost of repeating the pattern for each operation.', 'A generic engine is deferred until a third use case justifies it.'],
-    outcome: 'Funding, reversals and configuration changes share the pattern, and the e2e suite checks that self-approval and second approvals are refused.',
-    lessons: 'Put the invariant in the write that changes state.',
   },
   {
     id: 'latency',
@@ -525,9 +507,24 @@ export const roadmap = [
 /* Verifiable facts about the repository (counted from its contents). */
 export const glance = [
   { v: '6', l: 'Spring Boot services' },
+  { v: '69', l: 'REST endpoints (54 via the gateway)' },
   { v: '8', l: 'Saga states' },
-  { v: '30', l: 'Architecture decision records' },
-  { v: '5', l: 'Roles, permission-based' },
   { v: '180+', l: 'Backend test methods' },
   { v: '15', l: 'End-to-end tests' },
+  { v: '30', l: 'Architecture decision records' },
+]
+
+export const glanceStack = ['Java 17', 'Spring Boot 3.5', 'MySQL 8', 'Kafka', 'React + TypeScript', 'Docker Compose', 'Prometheus + Grafana', 'GitHub Actions']
+
+/* ───────────── REST endpoint counts (counted from the controllers) ───────────── */
+export const endpointMethod =
+  'Counted from the source: every @GetMapping, @PostMapping and @PutMapping on a @RestController method, including class-level @RequestMapping prefixes, one per route and HTTP method. Actuator endpoints and the SPA are not counted. "Via gateway" means the path matches an allow-listed route in the nginx config; everything else is reachable only on the internal Docker network. This is not a count of controller classes, inter-service calls or external integrations.'
+
+export const endpointStats = [
+  { service: 'Auth', total: 17, gateway: 16, internal: 1, does: 'Sign-in, refresh, logout, registration, password change; admin user, role and audit APIs. JWKS is internal.' },
+  { service: 'User', total: 16, gateway: 15, internal: 1, does: 'Customer accounts, balance and statement, payment entry, payee lookup, funding requests with approve, reject and complete.' },
+  { service: 'Payment', total: 13, gateway: 13, internal: 0, does: 'Create and read payments, event history, reversal requests and approvals, manual-review retry, reconciliation runs.' },
+  { service: 'Ledger', total: 15, gateway: 3, internal: 12, does: 'Accounts, journals, reversals and statements for other services; three reconciliation endpoints are staff-facing.' },
+  { service: 'Config', total: 7, gateway: 6, internal: 1, does: 'Parameter catalogue, history, change requests with approve and reject; one internal read for consumers.' },
+  { service: 'Notification', total: 1, gateway: 1, internal: 0, does: 'Read a customer’s notifications.' },
 ]

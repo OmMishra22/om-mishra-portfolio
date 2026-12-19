@@ -17,7 +17,7 @@ export const profile: ProfileData = {
   resumeHref: '/documents/Om-Mishra-Resume.pdf',
   heroHeadline: ['Building reliable software for', 'complex financial systems.'],
   heroDescription:
-    'I’m a Software Developer working at the intersection of enterprise FinTech, backend engineering and distributed systems. I build and customise Spring Boot services, Oracle Banking UI components and PL/SQL logic, and I design payment workflows that stay consistent when parts of them fail.',
+    'I’m a Software Developer at Profinch Solutions. At work I build Spring Boot APIs, customise Oracle Banking screens and write PL/SQL. On my own I built SecurePay Core, a six-service payments platform, to work out what a payment should do when a service times out, a client retries or a change needs a second approver.',
   // Replace once the site has a public domain (also update index.html, sitemap.xml, robots.txt).
   siteUrl: 'https://YOUR-DOMAIN.example',
 }
@@ -31,7 +31,7 @@ export const timeline: TimelineEntry[] = [
   },
   {
     when: '2021 – 2025',
-    what: 'B.Tech, Civil Engineering',
+    what: 'B.Tech in Engineering',
     where: 'National Institute of Technology, Warangal',
   },
   {
@@ -42,7 +42,6 @@ export const timeline: TimelineEntry[] = [
 ]
 
 export const facts: string[] = [
-  '5-star rating in SQL on HackerRank',
-  '150+ DSA problems solved across coding platforms',
-  'Enterprise banking implementation work at Profinch, plus an independent six-service payments platform (SecurePay Core)',
+  '5-star in SQL on HackerRank',
+  '200+ DSA problems solved on LeetCode and other platforms',
 ]

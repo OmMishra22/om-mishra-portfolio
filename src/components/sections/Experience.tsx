@@ -1,11 +1,11 @@
-import { company, confidentialityNote, focus, responsibilities, scope } from '@/data/experience'
+import { company, confidentialityNote, focus, responsibilities } from '@/data/experience'
 import { Reveal } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
 import { Notice } from '@/components/ui/Notice'
 
 export function Experience() {
   return (
-    <Section id="experience" num="02" eyebrow="Experience" title="Enterprise software engineering at Profinch.">
+    <Section id="experience" num="02" eyebrow="Experience" title="What I do at Profinch.">
       <ol className="tl">
         <li className="tl__role">
           <div className="role">
@@ -25,14 +25,6 @@ export function Experience() {
           </li>
         ))}
       </ol>
-      <div className="scope">
-        {scope.map((s) => (
-          <div className="scope__col" key={s.title}>
-            <h4>{s.title}</h4>
-            <ul>{s.items.map((i) => (<li key={i}>{i}</li>))}</ul>
-          </div>
-        ))}
-      </div>
       <div style={{ marginTop: 32 }}><Notice>{confidentialityNote}</Notice></div>
     </Section>
   )

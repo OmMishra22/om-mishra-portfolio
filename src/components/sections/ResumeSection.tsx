@@ -3,6 +3,7 @@ import { profile } from '@/data/profile'
 import { useResume } from '@/components/resume/ResumeProvider'
 import { Reveal } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
+import { trackEvent } from '@/lib/analytics'
 
 export function ResumeSection() {
   const { open } = useResume()
@@ -17,7 +18,7 @@ export function ResumeSection() {
           </div>
           <div className="resume-card__actions">
             <button className="btn btn--primary" onClick={open}><Eye size={16} aria-hidden /> Preview resume</button>
-            <a className="btn" href={profile.resumeHref} download="Om-Mishra-Resume.pdf"><Download size={16} aria-hidden /> Download resume</a>
+            <a className="btn" href={profile.resumeHref} download="Om-Mishra-Resume.pdf" onClick={() => trackEvent("resume_download", { location: "resume_section" })}><Download size={16} aria-hidden /> Download resume</a>
           </div>
         </div>
       </Reveal>

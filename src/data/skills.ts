@@ -10,7 +10,7 @@ import type { SkillGroup } from '@/types'
 export const skillGroups: SkillGroup[] = [
   { icon: 'code', title: 'Programming languages', blurb: 'Languages I write day to day and study.', items: [
     { name: 'Java', context: 'work' }, { name: 'JavaScript', context: 'work' }, { name: 'SQL', context: 'work' }, { name: 'PL/SQL', context: 'work' },
-    { name: 'Python', context: 'familiar' }, { name: 'C++', context: 'familiar' } ] },
+    { name: 'TypeScript', context: 'project' }, { name: 'Python', context: 'familiar' }, { name: 'C++', context: 'familiar' } ] },
   { icon: 'server', title: 'Backend development', blurb: 'Service design and APIs.', items: [
     { name: 'REST / JSON APIs', context: 'work' }, { name: 'Microservices', context: 'project' }, { name: 'Node.js', context: 'familiar' } ] },
   { icon: 'layers', title: 'Frameworks', blurb: 'Application and UI frameworks.', items: [
@@ -24,9 +24,9 @@ export const skillGroups: SkillGroup[] = [
     { name: 'Kafka', context: 'project' }, { name: 'Transactional outbox', context: 'project' }, { name: 'Maker-checker', context: 'project' }, { name: 'Netflix Eureka', context: 'familiar' }, { name: 'System design', context: 'familiar' } ] },
   { icon: 'container', title: 'DevOps and infrastructure', blurb: 'Build, package and deploy.', items: [
     { name: 'WAR deployment', context: 'work' }, { name: 'Oracle WebLogic', context: 'work' }, { name: 'Flyway', context: 'work' },
-    { name: 'Docker', context: 'project' }, { name: 'Docker Compose', context: 'project' }, { name: 'GitHub Actions', context: 'project' }, { name: 'Prometheus / Grafana', context: 'project' }, { name: 'nginx', context: 'project' } ] },
+    { name: 'Docker', context: 'project' }, { name: 'Docker Compose', context: 'project' }, { name: 'GitHub Actions', context: 'project' }, { name: 'Prometheus / Grafana', context: 'project' }, { name: 'nginx', context: 'project' }, { name: 'Kubernetes (learning)', context: 'familiar' } ] },
   { icon: 'wrench', title: 'Developer tools', blurb: 'Day-to-day tooling.', items: [
-    { name: 'Git / GitHub', context: 'work' }, { name: 'Postman', context: 'work' }, { name: 'Maven', context: 'project' }, { name: 'Testcontainers', context: 'project' }, { name: 'JUnit', context: 'project' }, { name: 'TypeScript / Vite', context: 'project' } ] },
+    { name: 'Git / GitHub', context: 'work' }, { name: 'Postman', context: 'work' }, { name: 'Maven', context: 'project' }, { name: 'Testcontainers', context: 'project' }, { name: 'JUnit / Mockito', context: 'project' }, { name: 'Linux', context: 'familiar' }, { name: 'TypeScript / Vite', context: 'project' } ] },
   { icon: 'landmark', title: 'Enterprise banking technologies', blurb: 'Platforms from my work at Profinch.', items: [
     { name: 'Oracle Banking (OBSCF)', context: 'work' }, { name: 'Oracle FLEXCUBE', context: 'work' }, { name: 'OBMA / OBX', context: 'work' },
     { name: 'OBRH', context: 'work' }, { name: 'FCUBS CI', context: 'work' }, { name: 'Plato workflow', context: 'work' } ] },

@@ -1,24 +1,22 @@
 import { CheckCircle2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { facts, timeline } from '@/data/profile'
+import { facts } from '@/data/profile'
 import { Reveal } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
-import { cx } from '@/lib/cx'
-import { EcosystemMap } from './EcosystemMap'
 
 export function About() {
   return (
-    <Section id="about" num="01" eyebrow="About" title="Software engineering, learned on real banking systems.">
+    <Section id="about" num="01" eyebrow="About" title="Backend engineering on real banking systems.">
       <div className="about-grid">
         <Reveal>
           <p className="about-lead">
-            B.Tech in Civil Engineering from <strong>NIT Warangal</strong> (2025). Since <strong>March 2025</strong>, a Software Developer at <strong>Profinch Solutions</strong> working on enterprise banking applications.
+            I'm a Software Developer at <strong>Profinch Solutions</strong> (since March 2025), working on enterprise banking software. I graduated with a B.Tech in Engineering from <strong>NIT Warangal</strong> in 2025.
           </p>
           <p>
-            In that work I write Spring Boot REST APIs, customise Oracle JET interfaces, write PL/SQL for validation and batch processing, and build and deploy customised WAR files across SIT, UAT and Pre-Production.
+            Day to day that means Spring Boot REST APIs, Oracle JET screens, PL/SQL on Oracle Database, and WAR/EAR builds deployed to WebLogic across SIT, UAT, Pre-Production and Production.
           </p>
           <p>
-            I like following one business action through a whole system: UI component, API, workflow outcome, database row. That habit is why I built <strong>SecurePay Core</strong> independently, to work through consistency, retries, approvals and service boundaries in a distributed payments platform.
+            I like following one action through the whole system: the screen, the API, the workflow, the database row. <strong>SecurePay Core</strong> is where I applied that to payments, on my own time.
           </p>
           <div className="facts">
             {facts.map((f) => (<div className="fact" key={f}><CheckCircle2 size={16} aria-hidden /><span>{f}</span></div>))}
@@ -36,21 +34,6 @@ export function About() {
               <li>CI, tests and a written security review</li>
             </ul>
             <Link to="/projects/securepay-core" className="proj-card__go">Open the case study →</Link>
-          </div>
-        </Reveal>
-      </div>
-      <div className="about-grid about-grid--2">
-        <Reveal><EcosystemMap /></Reveal>
-        <Reveal delay={0.1}>
-          <div className="label">Career timeline</div>
-          <div className="timeline">
-            {timeline.map((t) => (
-              <div key={t.what} className={cx('timeline__item', t.current && 'is-current')}>
-                <div className="timeline__when">{t.when}</div>
-                <div className="timeline__what">{t.what}</div>
-                <div className="timeline__where">{t.where}</div>
-              </div>
-            ))}
           </div>
         </Reveal>
       </div>

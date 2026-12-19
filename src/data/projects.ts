@@ -9,12 +9,11 @@ export const projects: ProjectSummary[] = [
     category: 'Backend Engineering · FinTech · Distributed Systems',
     headline: 'A payments platform built around financial correctness',
     description:
-      'A digital banking and payments platform: six Spring Boot services, a React app and an nginx gateway, around a double-entry ledger, idempotent payments, a persistent Saga with compensation, maker-checker approvals and full auditability. It connects to no real payment network.',
+      'I built it to see how a payment should behave when services time out, clients retry and changes need approval. Six Spring Boot services, a React app and an nginx gateway; no real payment network is involved.',
     highlights: [
-      'Persistent Saga with leases, bounded retries, compensation and a manual-review state',
-      'Double-entry ledger: one balanced journal per transfer, immutable by database triggers',
-      'JWT identity, role permissions, maker-checker, and an outbox to Kafka with an idempotent consumer',
-      'Reconciliation, Prometheus and Grafana, and CI that runs an end-to-end suite on the full stack',
+      'Persistent Saga with retries, compensation and a manual-review state',
+      'Double-entry ledger, immutable by database triggers',
+      '69 REST endpoints, maker-checker approvals, outbox to Kafka, CI with an end-to-end suite',
     ],
     flagship: true,
     ownership: 'Independent project · open source on GitHub · not a production system',
@@ -34,8 +33,3 @@ export const enterprise = {
   note: 'Client and implementation details are confidential and intentionally not shown.',
 }
 
-export const otherWork = {
-  name: 'The Digital Campus',
-  body: 'A relational database design for a campus portal: a normalised schema up to BCNF across 10+ interconnected tables, with 1:N and M:N relationships modelled through foreign keys.',
-  entities: ['Students', 'Faculty', 'Courses', 'Assignments', 'Exams'],
-}

@@ -1,5 +1,6 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { profile } from '@/data/profile'
+import { trackEvent } from '@/lib/analytics'
 
 const ResumeViewer = lazy(() => import('./ResumeViewer'))
 
@@ -11,6 +12,7 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
   const opener = useRef<HTMLElement | null>(null)
 
   const open = useCallback(() => {
+    trackEvent('resume_preview', { location: 'resume_viewer' })
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setOpen(true)
   }, [])

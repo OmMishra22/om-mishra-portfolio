@@ -1,4 +1,5 @@
 import type { ServiceId } from '@/data/securepay'
+import { DiagramScroll } from '@/components/ui/DiagramScroll'
 
 const W = 128
 const H = 54
@@ -38,6 +39,7 @@ export function ServiceDiagram({ active = [], bad = [], picked, onPick, label = 
   const mysqlActive = active.includes('mysql')
   const key = (id: ServiceId) => (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick?.(id) } }
   return (
+    <DiagramScroll minWidth={700} label="Architecture diagram">
     <svg className="svc-svg" viewBox="0 0 820 410" role="group" aria-label={label}>
       <rect className="net-boundary" x="146" y="6" width="668" height="398" rx="14" />
       <text className="net-label" x="162" y="24">DOCKER NETWORK</text>
@@ -66,5 +68,6 @@ export function ServiceDiagram({ active = [], bad = [], picked, onPick, label = 
         <text x="344" y="379">MySQL · one schema and one least-privilege user per service</text>
       </g>
     </svg>
+    </DiagramScroll>
   )
 }

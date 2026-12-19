@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { profile } from '@/data/profile'
+import { trackEvent } from '@/lib/analytics'
 
 export function Footer() {
   return (
@@ -18,8 +19,8 @@ export function Footer() {
         </nav>
         <nav aria-label="Elsewhere">
           <div className="label">Elsewhere</div>
-          <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("github_click", { location: "footer" })}>GitHub</a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("linkedin_click", { location: "footer" })}>LinkedIn</a>
           <a href={`mailto:${profile.email}`}>Email</a>
         </nav>
       </div>

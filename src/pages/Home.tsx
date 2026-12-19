@@ -3,7 +3,6 @@ import { About } from '@/components/sections/About'
 import { Contact } from '@/components/sections/Contact'
 import { Experience } from '@/components/sections/Experience'
 import { Hero } from '@/components/sections/Hero'
-import { Notes } from '@/components/sections/Notes'
 import { ResumeSection } from '@/components/sections/ResumeSection'
 import { Projects } from '@/components/sections/Projects'
 import { Skills } from '@/components/sections/Skills'
@@ -11,7 +10,7 @@ import { Skills } from '@/components/sections/Skills'
 export default function Home() {
   usePageMeta(
     'Om Mishra | Software Developer | FinTech & Backend Engineering',
-    'Explore the engineering portfolio of Om Mishra, a Software Developer working across enterprise FinTech, Oracle Banking, Java, Spring Boot, distributed systems, and backend engineering.',
+    'Om Mishra is a Software Developer at Profinch Solutions working on enterprise banking software with Java, Spring Boot and Oracle. Featured project: SecurePay Core, a six-service payments platform.',
   )
   return (
     <>
@@ -21,7 +20,6 @@ export default function Home() {
       <Projects />
       <Skills />
       <ResumeSection />
-      <Notes />
       <Contact />
     </>
   )
