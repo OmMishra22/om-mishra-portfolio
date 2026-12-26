@@ -7,7 +7,7 @@ const icons: Record<string, LucideIcon> = { code: Code2, server: Server, layers:
 
 export function Skills() {
   return (
-    <Section id="skills" num="04" eyebrow="Technical expertise" title="Grouped by how I’ve used them." lead="Each skill is marked by where it comes from, so nothing is overstated.">
+    <Section id="skills" num="04" eyebrow="Technical skills" title="Core backend stack." lead="Focused on Java, Spring Boot, databases, and distributed systems — tagged by where each skill is used.">
       <div className="legend" aria-label="Legend">
         {(Object.keys(contextLabels) as (keyof typeof contextLabels)[]).map((k) => (
           <span key={k}><i className={`dot dot--${k}`} aria-hidden />{contextLabels[k]}</span>

@@ -82,7 +82,7 @@ export function Contact() {
   return (
     <section id="contact" className="section" aria-labelledby="contact-h">
       <div className="container contact">
-        <div className="eyebrow"><span className="num">06</span><span>Contact</span></div>
+        <div className="eyebrow"><span className="num">05</span><span>Contact</span></div>
         <div className="contact__grid">
           <div>
             <h2 id="contact-h">Let’s start a conversation.</h2>
