@@ -80,7 +80,7 @@ export default function SecurePayPage() {
         </CsSection>
 
         <CsSection id="reference" title="Reference & operations" lead="Expand any section below for the REST API surface, security layers, test suite, local setup, and scope boundaries.">
-          <Accordion num="01" title="REST API & 69 endpoints">
+          <Accordion num="01" title="REST API & 81 endpoints">
             <EndpointsSection />
           </Accordion>
           <Accordion num="02" title="Security architecture (5 layers)">

@@ -4,33 +4,33 @@ export const company = {
   name: 'Profinch Solutions Pvt. Ltd.',
   role: 'Software Developer',
   period: 'March 2025 – Present · 1.5+ yrs total',
-  note: 'Oracle Banking products (FLEXCUBE, Supply Chain Finance) · Full-time conversion after a 6-month internship.',
+  note: 'Oracle Banking (FLEXCUBE, Supply Chain Finance) · Full-time after 6-month internship.',
 }
 
-export const focus = ['Java · Spring Boot', 'Oracle Database · PL/SQL', 'Oracle WebLogic', 'Enterprise Banking']
+export const focus = ['Java · Spring Boot', 'Oracle · PL/SQL', 'WebLogic', 'Enterprise Banking']
 
 export const responsibilities: ExperienceItem[] = [
   {
-    title: 'Banking Transaction REST APIs',
+    title: 'Banking REST APIs',
     tag: 'Built',
-    body: 'Built RESTful APIs in Java Spring Boot for high-volume banking transaction requests, integrated with front-end services, and validated end-to-end flows with Postman.',
+    body: 'Built Spring Boot REST APIs for high-volume banking transactions, integrated with front-end services.',
   },
   {
-    title: 'Oracle Database Validation Layer',
+    title: 'Oracle PL/SQL Validation',
     tag: 'Optimised',
-    body: 'Engineered a database-level validation layer using PL/SQL procedures, triggers, and packages on Oracle Database — reducing invalid transaction entries by ~35%, validation latency by ~25%, and repetitive manual tasks by ~90%.',
+    body: 'Engineered PL/SQL procedures, triggers, and packages — cutting invalid entries by ~35%, validation latency by ~25%, and manual tasks by ~90%.',
   },
   {
-    title: 'UI Customisation & WebLogic Deployment',
+    title: 'UI & WebLogic Deployments',
     tag: 'Shipped',
-    body: 'Extended base UI components and packaged/deployed customised WAR and EAR builds on Oracle WebLogic across SIT, UAT, Pre-Production, and Production environments.',
+    body: 'Extended base UI components and deployed customised WAR/EAR builds on Oracle WebLogic across SIT, UAT, Pre-Prod, and Prod.',
   },
   {
-    title: 'Islamic Banking & Supply Chain Finance Workflows',
+    title: 'Banking Workflows',
     tag: 'Implemented',
-    body: 'Implemented Islamic banking and Supply Chain Finance workflows, resolving configuration, deployment, and cross-service integration issues.',
+    body: 'Delivered Islamic banking and Supply Chain Finance workflows and resolved configuration and integration issues.',
   },
 ]
 
 export const confidentialityNote =
-  'Client names and proprietary platform details are omitted for confidentiality.'
+  'Client names and proprietary platform details are omitted.'

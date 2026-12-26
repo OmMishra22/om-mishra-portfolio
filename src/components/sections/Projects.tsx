@@ -14,7 +14,7 @@ export function Projects() {
       num="03"
       eyebrow="Projects"
       title="Featured work."
-      lead="An open-source distributed payments platform with an interactive case study, plus a brief overview of my enterprise banking delivery."
+      lead="Open-source distributed payments platform with an interactive case study, plus enterprise banking delivery."
     >
       <Reveal>
         <div className="proj-card proj-card--flag">

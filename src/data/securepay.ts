@@ -28,18 +28,18 @@ export const services: Service[] = [
   },
   {
     id: 'gateway', name: 'Gateway', exposure: 'public',
-    summary: 'nginx: serves the SPA and reverse-proxies an explicit allow-list of /api routes. The only public entry point.',
-    responsibilities: ['Same-origin SPA, so no CORS configuration', 'Per-IP rate limits (sign-in and API)', 'Strict Content-Security-Policy and security headers', 'Internal and service-to-service APIs are not routable from outside', 'Optional HTTPS mode with HSTS'],
+    summary: 'nginx: serves the SPA, enforces fail-closed session checks, and reverse-proxies an explicit allow-list of /api routes.',
+    responsibilities: ['Same-origin SPA with strict CSP and security headers', 'Per-IP rate limits (sign-in and API)', 'Fail-closed /auth/session-check (~5 s revocation window for deactivated accounts)', 'Internal and service-to-service APIs are not routable from outside', 'Optional HTTPS mode with HSTS'],
     talksTo: ['auth', 'user', 'payment', 'config', 'notification'],
-    role: 'Receives the request, applies limits, and forwards it to the owning service.',
+    role: 'Receives the request, checks session validity, applies limits, and forwards it to the owning service.',
     adr: 'ADR-021, ADR-030',
   },
   {
     id: 'auth', name: 'Auth service', exposure: 'internal',
-    summary: 'Identity, roles and the audit trail. Owns its own database.',
-    responsibilities: ['RS256-signed JWT access tokens (10 minutes), verified by other services through JWKS', 'Single-use rotating refresh tokens in an HttpOnly, SameSite=Strict cookie', 'Bcrypt passwords, lockout, forced change of temporary passwords', 'Permission-based roles; append-only audit log'],
+    summary: 'Identity, roles, Google Sign-In, email verification, and the audit trail. Owns its own database.',
+    responsibilities: ['RS256-signed JWT access tokens (10 minutes) verified via JWKS + /auth/session-check', 'Single-use rotating refresh tokens in an HttpOnly, SameSite=Strict cookie', 'Optional Google Sign-In (backend token verification, no auto account merging)', 'Bcrypt passwords, lockout, confirmed-address-only email verification, and append-only audit log'],
     talksTo: ['user'],
-    role: 'Issues the identity every other service checks. Only it holds the private signing key.',
+    role: 'Issues and validates the identity every other service checks. Only it holds the private signing key.',
     adr: 'ADR-012, ADR-027',
   },
   {
@@ -76,26 +76,26 @@ export const services: Service[] = [
   },
   {
     id: 'kafka', name: 'Kafka', exposure: 'internal',
-    summary: 'Single-node KRaft broker carrying payment events on payments.events.',
-    responsibilities: ['Outbox relay publishes with acks=all and an idempotent producer', 'Keyed by transaction id, so one payment’s events stay ordered', 'Dead-letter topic payments.events.DLT'],
+    summary: 'Single-node KRaft broker carrying payment and funding events with SASL/PLAIN auth and per-service ACLs.',
+    responsibilities: ['Outbox relay publishes with acks=all and an idempotent producer', 'Per-service SASL/PLAIN credentials and least-privilege topic ACLs (kafka-init)', 'Keyed by transaction id for ordering; dead-letter topic payments.events.DLT'],
     talksTo: ['notification'],
     role: 'Decouples notifications from the payment path: an outage cannot slow or fail a payment.',
     adr: 'ADR-016, ADR-017',
   },
   {
     id: 'notification', name: 'Notification service', exposure: 'internal',
-    summary: 'An idempotent Kafka consumer that stores notifications for customers to read.',
-    responsibilities: ['Deduplicates by event id in the same transaction as its effects', 'Commits offsets only after that transaction', 'Parks poison messages on the DLT', 'Read-only API with permission and ownership checks'],
+    summary: 'Idempotent Kafka consumer powering the in-app inbox, staff work bell, and confirmed-only email alerts.',
+    responsibilities: ['Deduplicates by event id in the same transaction as its effects', 'Commits offsets only after that transaction; parks poison messages on the DLT', 'Confirmed-address-only email delivery + Bcc email alerts to approvers on funding requests', 'Staff work-bell queue and read-only customer API with ownership checks'],
     talksTo: [],
-    role: 'Turns payment outcomes into notifications, at-least-once but never twice.',
+    role: 'Turns payment and approval outcomes into in-app and email notifications, at-least-once but never twice.',
     adr: 'ADR-017',
   },
   {
     id: 'mysql', name: 'MySQL', exposure: 'internal',
-    summary: 'One MySQL server, one schema and one least-privilege user per service.',
-    responsibilities: ['A one-shot db-init container creates each schema and user', 'No service connects as root', 'Flyway owns the schema in five services'],
+    summary: 'One MySQL server, one schema and one least-privilege user per service, managed by Flyway.',
+    responsibilities: ['A one-shot db-init container creates each schema and least-privilege user', 'Flyway owns schemas across all 6 services with Hibernate ddl-auto: validate', 'DB triggers enforce immutability on ledger journals, saga_events, and reconciliation tables'],
     talksTo: [],
-    role: 'Database ownership is enforced by the database, not only by convention.',
+    role: 'Database ownership and audit immutability are enforced by MySQL itself, not only by convention.',
     adr: 'ADR-025',
   },
 ]
@@ -304,11 +304,11 @@ export const reconciliation = [
 
 /* ───────────── Security ───────────── */
 export const securityLayers = [
-  { n: 1, title: 'Gateway', body: 'One public origin. Allow-listed routes only, per-IP rate limits on sign-in and API, a strict Content-Security-Policy (no inline or third-party scripts), and health and metrics ports that are never routed.' },
-  { n: 2, title: 'Identity', body: 'RS256-signed JWT access tokens (10 minutes) verified through JWKS, so only the auth service holds the private key. Opaque, single-use, rotating refresh tokens in an HttpOnly, SameSite=Strict cookie, with reuse detection. Bcrypt passwords and lockout.' },
+  { n: 1, title: 'Gateway', body: 'One public origin. Allow-listed routes only, per-IP rate limits on sign-in and API, strict CSP, and a fail-closed /auth/session-check (~5 s cache) that immediately blocks deactivated accounts without waiting for JWT expiry.' },
+  { n: 2, title: 'Identity', body: 'RS256-signed JWT access tokens (10 min) verified via JWKS, single-use rotating refresh tokens in an HttpOnly SameSite=Strict cookie with reuse detection, optional backend-verified Google Sign-In (no auto account merging), and confirmed-only email verification.' },
   { n: 3, title: 'Authorization', body: 'Permission-based roles checked on the server for every endpoint, plus ownership checks so a customer can only reach their own account. CUSTOMER, ADMIN, OPERATOR, FINANCE_APPROVER and AUDITOR are limited to their duties.' },
-  { n: 4, title: 'Service boundary', body: 'Services sit on an internal Docker network. Service-to-service calls carry a generated credential, and the ledger compares that high-entropy secret in constant time rather than paying BCrypt on every call.' },
-  { n: 5, title: 'Data and containers', body: 'One schema and one least-privilege MySQL user per service, secrets generated into a git-ignored .env, Java containers run as non-root with all Linux capabilities dropped and no-new-privileges.' },
+  { n: 4, title: 'Service boundary', body: 'Services sit on an internal Docker network. Service-to-service calls use a constant-time SHA-256 secret check (replacing per-call BCrypt), and Kafka enforces SASL/PLAIN per-service credentials with least-privilege topic ACLs.' },
+  { n: 5, title: 'Data and containers', body: 'One schema and least-privilege MySQL user per service, Flyway + ddl-auto: validate across all 6 services, DB immutability triggers on ledger journals, saga_events, and reconciliation tables, and non-root hardened Java containers.' },
 ]
 
 export const notClaimed = [
@@ -320,11 +320,10 @@ export const notClaimed = [
 ]
 
 export const openItems = [
-  'TLS is optional locally; a real deployment needs a real certificate.',
-  'Access tokens stay valid for up to 10 minutes after a user is deactivated (refresh tokens are revoked immediately).',
-  'Kafka runs without authentication or encryption (development setup).',
-  'user-service still creates its schema with Hibernate ddl-auto instead of Flyway.',
+  'TLS is optional locally; a real deployment needs a CA-issued certificate and long HSTS lifetime.',
+  'Kafka uses SASL_PLAINTEXT on the internal Docker network; production needs SASL_SSL encryption.',
   'Reconciliation endpoints are staff-only and have no per-account scope.',
+  'nginx master process runs as root inside its container (workers are unprivileged).',
 ]
 
 /* ───────────── Stack ───────────── */
@@ -470,9 +469,9 @@ export const roles = [
 ]
 
 export const quality = [
-  { t: 'Backend tests', d: '180+ unit and integration test methods across six services. Integration tests run against real MySQL and Kafka through Testcontainers.' },
+  { t: 'Backend tests', d: '237 unit and integration test methods across six services. Integration tests run against real MySQL and Kafka through Testcontainers.' },
   { t: 'Frontend tests', d: 'Vitest suites for routing, session handling, the API client and each screen.' },
-  { t: 'End-to-end', d: '15 tests through the public gateway: access control, maker-checker, idempotent replay, refusals, parallel payments that must not overspend, conservation of money, reconciliation and audit.' },
+  { t: 'End-to-end', d: '22 tests through the public gateway: access control, fail-closed revocation, maker-checker, idempotent replay, refusals, parallel payments that must not overspend, conservation of money, reconciliation and audit.' },
   { t: 'Load test', d: 'A reusable Node tool: steady and hot-account traffic, latency percentiles, and afterwards checks that total money is unchanged, no balance is negative and both reconciliations pass.' },
   { t: 'CI', d: 'GitHub Actions builds and tests every service and the frontend, audits production npm dependencies, validates compose files, builds all images, then runs the e2e suite (and an HTTPS check) on the full stack. Dependabot opens weekly update PRs.' },
 ]
@@ -496,35 +495,33 @@ export const outcomes = [
 ]
 
 export const roadmap = [
-  'A real TLS certificate and long HSTS lifetime for a real deployment',
-  'Shorter-lived or revocable access tokens after deactivation',
-  'Kafka authentication and encryption',
-  'Flyway migrations for user-service',
+  'CA-issued TLS certificate and long HSTS lifetime for a production deployment',
+  'Kafka SASL_SSL transport encryption',
   'Per-account scope for reconciliation endpoints',
-  'Re-run the load test after the credential change and publish the numbers',
+  'Re-run the load test after the credential change and publish the updated numbers',
 ]
 
 /* Verifiable facts about the repository (counted from its contents). */
 export const glance = [
   { v: '6', l: 'Spring Boot services' },
-  { v: '69', l: 'REST endpoints (54 via the gateway)' },
+  { v: '81', l: 'REST endpoints across 6 services' },
   { v: '8', l: 'Saga states' },
-  { v: '180+', l: 'Backend test methods' },
-  { v: '15', l: 'End-to-end tests' },
+  { v: '237', l: 'Backend test methods' },
+  { v: '22', l: 'End-to-end tests' },
   { v: '30', l: 'Architecture decision records' },
 ]
 
-export const glanceStack = ['Java 17', 'Spring Boot 3.5', 'MySQL 8', 'Kafka', 'React + TypeScript', 'Docker Compose', 'Prometheus + Grafana', 'GitHub Actions']
+export const glanceStack = ['Java 17', 'Spring Boot 3.5', 'MySQL 8', 'Kafka (SASL/ACLs)', 'Flyway', 'React + TypeScript', 'Docker Compose', 'Prometheus + Grafana', 'GitHub Actions']
 
 /* ───────────── REST endpoint counts (counted from the controllers) ───────────── */
 export const endpointMethod =
-  'Counted from the source: every @GetMapping, @PostMapping and @PutMapping on a @RestController method, including class-level @RequestMapping prefixes, one per route and HTTP method. Actuator endpoints and the SPA are not counted. "Via gateway" means the path matches an allow-listed route in the nginx config; everything else is reachable only on the internal Docker network. This is not a count of controller classes, inter-service calls or external integrations.'
+  'Counted from the source: every @GetMapping, @PostMapping, @PutMapping, @PatchMapping and @DeleteMapping on a @RestController method across all six services. Actuator endpoints and the SPA are excluded.'
 
 export const endpointStats = [
-  { service: 'Auth', total: 17, gateway: 16, internal: 1, does: 'Sign-in, refresh, logout, registration, password change; admin user, role and audit APIs. JWKS is internal.' },
-  { service: 'User', total: 16, gateway: 15, internal: 1, does: 'Customer accounts, balance and statement, payment entry, payee lookup, funding requests with approve, reject and complete.' },
-  { service: 'Payment', total: 13, gateway: 13, internal: 0, does: 'Create and read payments, event history, reversal requests and approvals, manual-review retry, reconciliation runs.' },
+  { service: 'Auth', total: 24, gateway: 21, internal: 3, does: 'Sign-in, Google OAuth, refresh, logout, registration, email confirmation, password change; admin user, role and audit APIs; internal JWKS & session-check.' },
+  { service: 'User', total: 18, gateway: 17, internal: 1, does: 'Customer accounts, balance and statement, payment entry, payee lookup, customer & staff funding requests with approve, reject and complete.' },
+  { service: 'Payment', total: 13, gateway: 13, internal: 0, does: 'Create and read payments, immutable saga event history, reversal requests and approvals, manual-review retry, reconciliation runs.' },
   { service: 'Ledger', total: 15, gateway: 3, internal: 12, does: 'Accounts, journals, reversals and statements for other services; three reconciliation endpoints are staff-facing.' },
   { service: 'Config', total: 7, gateway: 6, internal: 1, does: 'Parameter catalogue, history, change requests with approve and reject; one internal read for consumers.' },
-  { service: 'Notification', total: 1, gateway: 1, internal: 0, does: 'Read a customer’s notifications.' },
+  { service: 'Notification', total: 4, gateway: 4, internal: 0, does: 'Customer notification inbox, mark-read actions, and staff work-bell queue.' },
 ]
