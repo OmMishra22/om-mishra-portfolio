@@ -18,7 +18,7 @@ export function MiniArchitecture() {
     </circle>
   )
   return (
-    <DiagramScroll minWidth={470} label="SecurePay platform map">
+    <DiagramScroll minWidth={360} label="SecurePay platform map">
     <svg className="mini-arch" viewBox="0 0 534 330" role="img" aria-label="SecurePay Core topology: a browser calls the public nginx gateway, which routes to the auth, user and payment services. The payment service posts to the ledger, reads limits from the config service and publishes events through Kafka to the notification service. All services sit in a Docker network on one MySQL server.">
       <rect x="100" y="8" width="412" height="316" rx="14" fill="rgba(79,140,255,.03)" stroke="#4f8cff" strokeDasharray="6 5" strokeOpacity=".7" />
       <text x="114" y="26" fill="#4f8cff" fontSize="10.5" fontFamily="IBM Plex Mono, monospace" letterSpacing="1.2">DOCKER NETWORK</text>
