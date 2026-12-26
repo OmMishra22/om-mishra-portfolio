@@ -3,35 +3,34 @@ import type { ExperienceItem } from '@/types'
 export const company = {
   name: 'Profinch Solutions Pvt. Ltd.',
   role: 'Software Developer',
-  period: 'March 2025 – Present',
-  note: 'Oracle Banking products (FLEXCUBE, Supply Chain Finance). Full-time after a 6-month internship.',
+  period: 'March 2025 – Present · 1.5+ yrs total',
+  note: 'Oracle Banking products (FLEXCUBE, Supply Chain Finance) · Full-time conversion after a 6-month internship.',
 }
 
-export const focus = ['Enterprise banking', 'Java · Spring Boot', 'Oracle · PL/SQL', 'WebLogic deployment']
+export const focus = ['Java · Spring Boot', 'Oracle Database · PL/SQL', 'Oracle WebLogic', 'Enterprise Banking']
 
-/** From my resume. The figures in the second item are quoted as written there. */
 export const responsibilities: ExperienceItem[] = [
   {
-    title: 'REST APIs for banking transactions',
+    title: 'Banking Transaction REST APIs',
     tag: 'Built',
-    body: 'I built Spring Boot REST APIs for high-volume transaction requests, integrated them with front-end services, and tested the flows with Postman.',
+    body: 'Built RESTful APIs in Java Spring Boot for high-volume banking transaction requests, integrated with front-end services, and validated end-to-end flows with Postman.',
   },
   {
-    title: 'Database-level validation',
-    tag: 'Built',
-    body: 'I wrote a validation layer in PL/SQL (procedures, triggers, packages) on Oracle Database. My resume reports about 35% fewer invalid transaction entries, about 25% lower validation latency and about 90% fewer repetitive tasks in one process.',
+    title: 'Oracle Database Validation Layer',
+    tag: 'Optimised',
+    body: 'Engineered a database-level validation layer using PL/SQL procedures, triggers, and packages on Oracle Database — reducing invalid transaction entries by ~35%, validation latency by ~25%, and repetitive manual tasks by ~90%.',
   },
   {
-    title: 'UI customisation and deployment',
-    tag: 'Customised',
-    body: 'I extended base UI components and built and deployed customised WAR/EAR packages on Oracle WebLogic across SIT, UAT, Pre-Production and Production.',
+    title: 'UI Customisation & WebLogic Deployment',
+    tag: 'Shipped',
+    body: 'Extended base UI components and packaged/deployed customised WAR and EAR builds on Oracle WebLogic across SIT, UAT, Pre-Production, and Production environments.',
   },
   {
-    title: 'Banking workflows',
+    title: 'Islamic Banking & Supply Chain Finance Workflows',
     tag: 'Implemented',
-    body: 'I implemented Islamic banking and Supply Chain Finance workflows, and debugged configuration, deployment and integration issues along the way.',
+    body: 'Implemented Islamic banking and Supply Chain Finance workflows, resolving configuration, deployment, and cross-service integration issues.',
   },
 ]
 
 export const confidentialityNote =
-  'Employer and client details are left out on purpose. I worked inside a larger team and platform, and I don’t claim ownership of the banking platform.'
+  'Client names and proprietary platform details are omitted for confidentiality.'

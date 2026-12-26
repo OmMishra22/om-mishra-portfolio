@@ -20,13 +20,6 @@ export interface ProfileData {
   siteUrl: string
 }
 
-export interface TimelineEntry {
-  when: string
-  what: string
-  where: string
-  current?: boolean
-}
-
 export interface ExperienceItem {
   title: string
   body: string

@@ -1,47 +1,31 @@
-import type { ProfileData, TimelineEntry } from '@/types'
+import type { ProfileData } from '@/types'
 
 /**
- * Single source of truth for personal details.
- * Edit this file to update links, contact details and hero copy.
- * Values come from the resume (links were read from the PDF's embedded hyperlinks).
+ * Single source of truth for personal details, links, and hero copy.
  */
 export const profile: ProfileData = {
   name: 'Om Mishra',
-  role: 'Software Developer',
+  role: 'Backend / Java Software Engineer',
   company: 'Profinch Solutions Pvt. Ltd.',
-  positioning: ['Software Developer', 'Enterprise FinTech', 'Backend Engineering', 'Distributed Systems'],
-  email: 'Mishraom4321@gmail.com',
+  positioning: ['Spring Boot', 'Microservices', 'Distributed Systems', 'FinTech'],
+  email: 'mishraom4321@gmail.com',
   github: 'https://github.com/OmMishra22',
   linkedin: 'https://www.linkedin.com/in/om-mishra-b487b6223',
   hackerrank: 'https://www.hackerrank.com/profile/mishraom4321',
   resumeHref: '/documents/Om-Mishra-Resume.pdf',
   heroHeadline: ['Building reliable software for', 'complex financial systems.'],
   heroDescription:
-    'I’m a Software Developer at Profinch Solutions. At work I build Spring Boot APIs, customise Oracle Banking screens and write PL/SQL. On my own I built SecurePay Core, a six-service payments platform, to work out what a payment should do when a service times out, a client retries or a change needs a second approver.',
-  // Replace once the site has a public domain (also update index.html, sitemap.xml, robots.txt).
-  siteUrl: 'https://YOUR-DOMAIN.example',
+    'Backend Software Engineer at Profinch Solutions with 1.5+ years of experience building enterprise banking systems in Java, Spring Boot, and Oracle PL/SQL. Creator of SecurePay Core, a six-service payments platform designed for financial correctness.',
+  siteUrl: 'https://om-mishra-portfolio-two.vercel.app',
 }
 
-export const timeline: TimelineEntry[] = [
-  {
-    when: 'Mar 2025 – Present',
-    what: 'Software Developer',
-    where: 'Profinch Solutions Pvt. Ltd. · Enterprise banking software. Joined via a 6-month internship, then moved to a full-time role.',
-    current: true,
-  },
-  {
-    when: '2021 – 2025',
-    what: 'B.Tech in Engineering',
-    where: 'National Institute of Technology, Warangal',
-  },
-  {
-    when: '2019 – 2020',
-    what: 'CBSE (Class XII)',
-    where: 'Kendriya Vidyalaya No. 3, Bhopal',
-  },
+export const snapshot = [
+  { label: 'Experience', value: '1.5+ years · Profinch Solutions (full-time after 6-month internship)' },
+  { label: 'Education', value: 'B.Tech, NIT Warangal (2021 – 2025)' },
+  { label: 'Core Stack', value: 'Java 17 · Spring Boot 3 · Oracle PL/SQL · MySQL · Kafka · Docker' },
 ]
 
 export const facts: string[] = [
-  '5-star in SQL on HackerRank',
-  '200+ DSA problems solved on LeetCode and other platforms',
+  'Solved 200+ DSA problems across LeetCode and other coding platforms',
+  '5-Star in SQL on HackerRank',
 ]

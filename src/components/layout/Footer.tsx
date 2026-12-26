@@ -8,14 +8,14 @@ export function Footer() {
       <div className="container footer__grid">
         <div>
           <div className="footer__brand">{profile.name}</div>
-          <p>{profile.role} · Enterprise FinTech · Backend Engineering</p>
+          <p>{profile.role} · Spring Boot · Distributed Systems</p>
         </div>
         <nav aria-label="Footer">
           <div className="label">Explore</div>
           <Link to="/#projects">Projects</Link>
           <Link to="/projects/securepay-core">SecurePay Core</Link>
-          <Link to="/#skills">Expertise</Link>
-          <Link to="/#resume">Resume</Link>
+          <Link to="/#skills">Skills</Link>
+          <Link to="/#contact">Contact</Link>
         </nav>
         <nav aria-label="Elsewhere">
           <div className="label">Elsewhere</div>
