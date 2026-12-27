@@ -369,11 +369,11 @@ export const challenges: Challenge[] = [
   },
   {
     id: 'latency',
-    title: 'Measuring before optimising',
-    problem: 'The first complete load run was correct but slow: 154 of 154 payments completed with p50 about 3.0 s and p99 about 10.6 s on a developer laptop.',
+    title: '82% lower median payment latency',
+    problem: 'The first complete load run on a developer laptop (8 customers, target 10 payments/s for 30 s) completed all 154 payments, but p50 was about 3.0 s and p99 about 10.6 s.',
     approach: 'Instead of guessing, I added latency histograms and a report that reads per-endpoint timings from Prometheus. Trivial ledger calls averaged roughly 240 ms, pointing at per-call BCrypt on the machine credential rather than at business logic.',
-    tradeoffs: ['The fix uses a SHA-256 constant-time compare for a generated high-entropy secret only; human passwords stay on BCrypt.', 'Laptop numbers are good for before-and-after comparison, not capacity claims.'],
-    outcome: 'The change shipped with a unit test. The repository records the before numbers and the fix; it does not publish after-numbers, so none are claimed here.',
+    tradeoffs: ['The fix uses a SHA-256 constant-time compare for a generated high-entropy secret only; human passwords stay on BCrypt.', 'These are historical developer-laptop load-test measurements, not production capacity claims. Tail latency remained: p95 about 5 s, one 30 s maximum, and two dropped connections were retried.'],
+    outcome: 'The Phase 9.11 before-and-after load test, recorded in PROJECT_PROGRESS.md, showed spread payment p50 falling from 3,183 ms to 576 ms (82% lower) and p99 from 8,924 ms to 5,705 ms. Mean ledger account GET/POST latency fell from roughly 240 ms to 15–19 ms. Hot-account throughput rose from 7.05 to 28.6 payments/s (4.1×). All financial invariants passed.',
     lessons: 'Measure, find the dominant fixed cost, change that, then measure again.',
   },
   {
@@ -498,7 +498,7 @@ export const roadmap = [
   'CA-issued TLS certificate and long HSTS lifetime for a production deployment',
   'Kafka SASL_SSL transport encryption',
   'Per-account scope for reconciliation endpoints',
-  'Re-run the load test after the credential change and publish the updated numbers',
+  'Re-run the benchmark on the current release and investigate the remaining tail latency and dropped connections',
 ]
 
 /* Verifiable facts about the repository (counted from its contents). */
