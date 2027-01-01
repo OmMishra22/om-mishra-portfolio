@@ -7,9 +7,9 @@ import '@fontsource/ibm-plex-sans/latin-500.css'
 import '@fontsource/ibm-plex-sans/latin-600.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
-import '@fontsource/newsreader/latin-500.css'
-import '@fontsource/newsreader/latin-600.css'
+import '@fontsource-variable/manrope'
 import './styles/global.css'
+import './styles/portfolio.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

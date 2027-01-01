@@ -1,30 +1,37 @@
 import { useEffect, useState } from 'react'
 
-/** Returns the id of the section currently nearest the top of the viewport. */
 export function useActiveSection(ids: string[], enabled = true): string {
   const [active, setActive] = useState(ids[0] ?? '')
   const key = ids.join('|')
-
   useEffect(() => {
     if (!enabled) return
-    const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el)
-    if (!els.length) return
-    const atBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (atBottom()) { setActive(els[els.length - 1].id); return }
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-        if (visible[0]) setActive(visible[0].target.id)
-      },
-      { rootMargin: '-30% 0px -60% 0px', threshold: 0 },
-    )
-    els.forEach((el) => obs.observe(el))
-    // The last section can be too short to reach the observer's trigger zone, so pin it at page bottom.
-    const onScroll = () => { if (atBottom()) setActive(els[els.length - 1].id) }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { obs.disconnect(); window.removeEventListener('scroll', onScroll) }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const sections = key.split('|').map(id => document.getElementById(id))
+      .filter((el): el is HTMLElement => !!el)
+    if (!sections.length) return
+    let frame = 0
+    function update() {
+      frame = 0
+      const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+      const line = Math.max(105, Math.min(window.innerHeight * .3, 200))
+      let current = sections[0]
+      for (const section of sections) {
+        if (!bottom && section.getBoundingClientRect().top > line) break
+        current = section
+      }
+      setActive(current.id)
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    const resize = new ResizeObserver(schedule)
+    sections.forEach(section => resize.observe(section))
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    update()
+    return () => {
+      resize.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
   }, [key, enabled])
-
   return active
 }

@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { CaseStudyLayout, CsHero, CsSection, type TocItem } from '@/components/projects/CaseStudyLayout'
 import { TransactionSimulator } from '@/components/projects/TransactionSimulator'
@@ -26,19 +27,19 @@ export default function SecurePayPage() {
       <CsHero
         crumb="SecurePay Core"
         category="BACKEND ENGINEERING · FINTECH · DISTRIBUTED SYSTEMS"
-        title="A payments platform built around financial correctness"
-        lead="Six Spring Boot 3.5 microservices behind an nginx gateway: a double-entry ledger, idempotent payments, a persistent Saga with DB-lease recovery, maker-checker approvals, transactional outbox to Kafka, and full-stack CI."
+        title="SecurePay Core"
+        lead="How six Spring Boot services keep payments consistent through retries, timeouts and concurrent transfers."
         tags={
           <div className="tag-row">
-            <span className="tag tag--accent">Independent architecture project</span>
+            <a className="btn btn--primary btn--sm" href="#simulator">Try the simulator <ArrowDown size={15} aria-hidden /></a>
             <a
-              className="tag"
+              className="btn btn--sm"
               href={REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackEvent('github_click', { location: 'securepay_case_study' })}
             >
-              Source on GitHub ↗
+              Source on GitHub <ArrowUpRight size={15} aria-hidden />
             </a>
           </div>
         }

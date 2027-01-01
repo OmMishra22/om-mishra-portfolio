@@ -1,31 +1,32 @@
-import { company, confidentialityNote, focus, responsibilities } from '@/data/experience'
+import { GraduationCap } from 'lucide-react'
+import { company, confidentialityNote, responsibilities } from '@/data/experience'
 import { Reveal } from '@/components/ui/Reveal'
-import { Section } from '@/components/ui/Section'
-import { Notice } from '@/components/ui/Notice'
+import { Accordion } from '@/components/ui/Accordion'
 
 export function Experience() {
   return (
-    <Section id="experience" num="02" eyebrow="Experience" title="What I do at Profinch.">
-      <ol className="tl">
-        <li className="tl__role">
-          <div className="role">
-            <h3>{company.role}</h3>
-            <span>{company.name}</span>
-            <span className="mono period">{company.period}</span>
-          </div>
-          <p className="muted small" style={{ margin: '8px 0 14px' }}>{company.note}</p>
-          <ul className="tag-row" aria-label="Focus areas">{focus.map((f) => (<li key={f} className="tag tag--cyan">{f}</li>))}</ul>
-        </li>
-        {responsibilities.map((r) => (
-          <li className="tl__item" key={r.title}>
-            <Reveal>
-              <div className="tl__head"><h4>{r.title}</h4>{r.tag && <span className="tag tag--accent">{r.tag}</span>}</div>
-              <p>{r.body}</p>
-            </Reveal>
-          </li>
-        ))}
-      </ol>
-      <div style={{ marginTop: 32 }}><Notice>{confidentialityNote}</Notice></div>
-    </Section>
+    <section className="container band" id="experience" aria-labelledby="experience-h">
+      <h2 id="experience-h">Experience</h2>
+      <Reveal className="career">
+        <div id="about">
+          <h3>{company.role}</h3>
+          <p>{company.name}</p>
+          <span className="muted">{company.period}</span>
+          <p className="education"><GraduationCap size={19} /> B.Tech, NIT Warangal · 2025</p>
+        </div>
+        <div>
+          <p className="muted">After a six-month internship, I joined Profinch full-time. I build banking workflows with Spring Boot and Oracle PL/SQL, from transaction validation to deployment.</p>
+          <Accordion title="Responsibilities and results">
+            {responsibilities.map(r => (
+              <div key={r.title}>
+                <h4>{r.title}</h4>
+                <p>{r.body}</p>
+              </div>
+            ))}
+            <p className="small muted">{confidentialityNote}</p>
+          </Accordion>
+        </div>
+      </Reveal>
+    </section>
   )
 }

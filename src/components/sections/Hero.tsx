@@ -1,44 +1,32 @@
-import { ArrowRight, Eye, Github, Linkedin } from 'lucide-react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { profile } from '@/data/profile'
-import { useResume } from '@/components/resume/ResumeProvider'
+import { trackEvent } from '@/lib/analytics'
+import { Reveal } from '@/components/ui/Reveal'
 import { HeroVisual } from './HeroVisual'
 
 export function Hero() {
-  const reduce = useReducedMotion()
-  const { open } = useResume()
-  const item = (i: number) =>
-    reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] as const } }
-
   return (
-    <section id="home" className="hero hero--clean" aria-labelledby="hero-title">
-      <div className="hero__glow" aria-hidden />
+    <section id="home" className="hero" aria-labelledby="intro">
       <div className="container hero__grid">
-        <div>
-          <motion.p className="hero__intro" {...item(0)}>
-            <span className="dot" aria-hidden /> Backend &amp; Distributed Systems
-          </motion.p>
-          <motion.h1 id="hero-title" {...item(1)}>{profile.name}</motion.h1>
-          <motion.p className="hero__role" {...item(2)}>
-            {profile.role} <span>·</span> Spring Boot <span>·</span> FinTech
-          </motion.p>
-          <motion.p className="hero__statement" {...item(3)}>
-            {profile.heroHeadline[0]} <em>{profile.heroHeadline[1]}</em>
-          </motion.p>
-          <motion.p className="hero__desc" {...item(4)}>{profile.heroDescription}</motion.p>
-          <motion.div className="hero__actions" {...item(5)}>
-            <Link className="btn btn--primary" to="/#projects">Explore my work <ArrowRight size={16} aria-hidden /></Link>
-            <button className="btn" onClick={open}><Eye size={16} aria-hidden /> Preview resume</button>
-          </motion.div>
-          <motion.div className="hero__links" {...item(6)}>
-            <a className="icon-link" href={profile.github} target="_blank" rel="noopener noreferrer"><Github size={18} aria-hidden /> GitHub</a>
-            <a className="icon-link" href={profile.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={18} aria-hidden /> LinkedIn</a>
-          </motion.div>
+        <div className="intro">
+          <Reveal><div className="kicker">Hello, I’m</div></Reveal>
+          <Reveal delay={.05}>
+            <h1 id="intro">{profile.name}<span>.</span></h1>
+            <p className="role">{profile.heroHeadline}</p>
+          </Reveal>
+          <Reveal delay={.12}><p className="intro__copy">{profile.heroDescription}</p></Reveal>
+          <Reveal delay={.18} className="intro__actions">
+            <Link className="btn btn--primary" to="/#projects">View work <ArrowDown size={17} /></Link>
+            <Link className="btn" to="/#contact">Get in touch <ArrowUpRight size={17} /></Link>
+          </Reveal>
+          <Reveal delay={.23} className="social">
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" onClick={() => trackEvent('github_click', { location: 'hero' })}><Github /></a>
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" onClick={() => trackEvent('linkedin_click', { location: 'hero' })}><Linkedin /></a>
+            <a href={`mailto:${profile.email}`} aria-label="Email Om"><Mail /></a>
+          </Reveal>
         </div>
-        <motion.div {...(reduce ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, delay: 0.25 } })}>
-          <HeroVisual />
-        </motion.div>
+        <HeroVisual />
       </div>
     </section>
   )

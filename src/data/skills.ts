@@ -73,7 +73,7 @@ export const skillGroups: SkillGroup[] = [
 ]
 
 export const contextLabels = {
-  work: 'Used in production work',
-  project: 'Built with in SecurePay Core',
-  familiar: 'Working knowledge / learning',
+  work: 'At Profinch',
+  project: 'SecurePay Core',
+  familiar: 'Familiar',
 } as const

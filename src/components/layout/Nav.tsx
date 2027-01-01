@@ -1,4 +1,5 @@
-import { Eye, Menu, X } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { FileText, ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { profile } from '@/data/profile'
@@ -8,9 +9,8 @@ import { cx } from '@/lib/cx'
 
 export const sections = [
   { id: 'home', label: 'Home' },
-  { id: 'about', label: 'About' },
+  { id: 'projects', label: 'Work' },
   { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
 ]
@@ -21,6 +21,7 @@ export function Nav() {
   const active = useActiveSection(sections.map((s) => s.id), onHome)
   const [open, setOpen] = useState(false)
   const resume = useResume()
+  const reduce = useReducedMotion()
 
   useEffect(() => setOpen(false), [pathname, hash])
   useEffect(() => {
@@ -37,19 +38,20 @@ export function Nav() {
       <header className="nav">
         <div className="container nav__inner">
           <Link to="/" className="nav__brand" aria-label={`${profile.name}, home`}>
-            <span className="nav__mark" aria-hidden>OM</span>
+            <img src="/favicon.svg" alt="" width="32" height="36" />
             {profile.name}
           </Link>
           <nav className="nav__links" aria-label="Primary">
             {sections.map((s) => (
               <Link key={s.id} to={s.id === 'home' ? '/' : `/#${s.id}`} className={cx('nav__link', current(s.id) && 'is-active')} aria-current={current(s.id) ? 'page' : undefined}>
                 {s.label}
+                {current(s.id) && <motion.span className="nav__line" layoutId={reduce ? undefined : 'nav-line'} />}
               </Link>
             ))}
           </nav>
           <div className="nav__cta">
-            <button className="btn btn--sm" onClick={resume.open}>
-              <Eye size={14} aria-hidden /> Preview resume
+            <button className="btn btn--sm" onClick={() => { setOpen(false); resume.open() }}>
+              <FileText size={16} aria-hidden /> Resume <ArrowUpRight size={15} aria-hidden />
             </button>
             <button className="nav__toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((o) => !o)}>
               {open ? <X size={20} /> : <Menu size={20} />}
@@ -59,11 +61,10 @@ export function Nav() {
         {open && (
           <nav id="mobile-nav" className="nav__drawer" aria-label="Mobile">
             {sections.map((s) => (
-              <Link key={s.id} to={s.id === 'home' ? '/' : `/#${s.id}`} className={cx(current(s.id) && 'is-active')}>
+              <Link key={s.id} to={s.id === 'home' ? '/' : `/#${s.id}`} onClick={() => setOpen(false)} className={cx(current(s.id) && 'is-active')}>
                 {s.label}
               </Link>
             ))}
-            <button className="nav__drawer-btn" onClick={() => { setOpen(false); resume.open() }}>Preview resume</button>
           </nav>
         )}
       </header>

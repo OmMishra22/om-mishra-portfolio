@@ -3,10 +3,10 @@ import { useLocation } from 'react-router-dom'
 
 /** Scrolls to the hash target (waiting for lazy-loaded pages to mount), or to the top for a new route. */
 export function ScrollManager() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation()
   useEffect(() => {
-    if (!hash) { window.scrollTo(0, 0); return }
-    const id = decodeURIComponent(hash.slice(1))
+    if (!hash) { window.scrollTo({ top: 0, behavior: pathname === '/' ? 'auto' : 'instant' }); return }
+    const id = hash.slice(1)
     let tries = 0
     let timer = 0
     const tick = () => {
@@ -16,6 +16,6 @@ export function ScrollManager() {
     }
     tick()
     return () => window.clearTimeout(timer)
-  }, [pathname, hash])
+  }, [pathname, hash, key])
   return null
 }

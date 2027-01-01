@@ -15,7 +15,7 @@ export interface ProfileData {
   linkedin: string
   hackerrank: string
   resumeHref: string
-  heroHeadline: [string, string]
+  heroHeadline: string
   heroDescription: string
   siteUrl: string
 }

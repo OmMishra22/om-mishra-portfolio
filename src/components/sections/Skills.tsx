@@ -1,42 +1,50 @@
-import { Code2, Container, Database, Landmark, Layers, Network, Server, Wrench, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowUpRight, Container, Database, Network, Server } from 'lucide-react'
 import { contextLabels, skillGroups } from '@/data/skills'
+import { facts, profile } from '@/data/profile'
 import { Reveal } from '@/components/ui/Reveal'
-import { Section } from '@/components/ui/Section'
 
-const icons: Record<string, LucideIcon> = { code: Code2, server: Server, layers: Layers, database: Database, network: Network, container: Container, wrench: Wrench, landmark: Landmark }
+const icons = [Server, Database, Network, Container]
+const labels = ['Backend', 'Data & messaging', 'Systems & security', 'DevOps & testing']
 
 export function Skills() {
+  const [selected, setSelected] = useState(0)
+  const reduce = useReducedMotion()
+  const group = skillGroups[selected]
   return (
-    <Section id="skills" num="04" eyebrow="Technical skills" title="Core backend stack." lead="Focused on Java, Spring Boot, databases, and distributed systems — tagged by where each skill is used.">
-      <div className="legend" aria-label="Legend">
-        {(Object.keys(contextLabels) as (keyof typeof contextLabels)[]).map((k) => (
-          <span key={k}><i className={`dot dot--${k}`} aria-hidden />{contextLabels[k]}</span>
-        ))}
-      </div>
-      <div className="skills">
-        {skillGroups.map((g, i) => {
-          const Icon = icons[g.icon] ?? Code2
-          return (
-            <Reveal key={g.title} delay={(i % 2) * 0.05}>
-              <div className="skill-group">
-                <div className="skill-group__head">
-                  <span className="skill-group__icon" aria-hidden><Icon size={18} /></span>
-                  <div><h3>{g.title}</h3><p>{g.blurb}</p></div>
-                </div>
-                <ul className="skill-list">
-                  {g.items.map((s) => (
-                    <li className="skill" key={s.name} title={contextLabels[s.context]}>
-                      <i className={`dot dot--${s.context}`} aria-hidden />
-                      {s.name}
-                      <span className="sr-only"> ({contextLabels[s.context]})</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          )
-        })}
-      </div>
-    </Section>
+    <section id="skills" className="container band" aria-labelledby="skills-h">
+      <h2 id="skills-h">Technical skills</h2>
+      <Reveal>
+        <div role="group" aria-label="Skill category" className="filters">
+          {skillGroups.map((g, i) => {
+            const Icon = icons[i]
+            return (
+              <button key={g.title} aria-pressed={selected === i} onClick={() => setSelected(i)}>
+                <Icon size={17} />{labels[i]}
+              </button>
+            )
+          })}
+        </div>
+        <div aria-live="polite">
+          <motion.ul className="skill-list" key={group.title} aria-label={group.title}
+            initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .22 }}>
+            {group.items.map(s => (
+              <li className="skill" key={s.name} title={contextLabels[s.context]}>
+                <i className={`dot dot--${s.context}`} aria-hidden />
+                {s.name}
+                <span className="sr-only"> ({contextLabels[s.context]})</span>
+              </li>
+            ))}
+          </motion.ul>
+        </div>
+        <div className="legend">
+          {Object.entries(contextLabels).map(([k, text]) => (
+            <span key={k}><i className={`dot dot--${k}`} aria-hidden />{text}</span>
+          ))}
+        </div>
+        <p className="practice">{facts[0]} <span>·</span> <a href={profile.hackerrank} target="_blank" rel="noopener noreferrer">{facts[1]} <ArrowUpRight size={15} aria-hidden /></a></p>
+      </Reveal>
+    </section>
   )
 }

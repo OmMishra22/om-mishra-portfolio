@@ -1,3 +1,4 @@
+import { trackEvent } from '@/lib/analytics'
 import { Download, Minus, Plus, RotateCcw, X } from 'lucide-react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -118,7 +119,7 @@ export default function ResumeViewer({ src, fileName, onClose }: Props) {
             <button className="rv__btn" onClick={() => setLevel(DEFAULT_LEVEL)} aria-label="Reset zoom"><RotateCcw size={15} /></button>
           </div>
           <div className="rv__tools">
-            <a className="btn btn--sm" href={src} download={fileName}><Download size={14} aria-hidden /> Download</a>
+            <a className="btn btn--sm" href={src} download={fileName} onClick={() => trackEvent('resume_download', { location: 'resume_viewer' })}><Download size={14} aria-hidden /> Download</a>
             <button ref={closeRef} className="rv__btn rv__btn--close" onClick={onClose} aria-label="Close resume preview"><X size={18} /></button>
           </div>
         </div>
@@ -126,7 +127,7 @@ export default function ResumeViewer({ src, fileName, onClose }: Props) {
           {failed ? (
             <div className="rv__msg">
               <p>The preview couldn’t be loaded in this browser.</p>
-              <a className="btn btn--primary" href={src} download={fileName}><Download size={16} aria-hidden /> Download the PDF instead</a>
+              <a className="btn btn--primary" href={src} download={fileName} onClick={() => trackEvent('resume_download', { location: 'resume_viewer' })}><Download size={16} aria-hidden /> Download the PDF instead</a>
             </div>
           ) : !doc ? (
             <div className="rv__msg" role="status">Loading resume…</div>
