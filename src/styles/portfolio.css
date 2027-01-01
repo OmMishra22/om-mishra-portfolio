@@ -44,6 +44,23 @@
 .social svg { width: 21px; stroke-width: 1.8; }
 .social a:hover { color: var(--accent-2); transform: translateY(-3px); }
 
+/* The three layers float independently above the board. */
+.hardware { width: 108%; margin-left: -3%; perspective: 900px; position: relative; }
+.hardware > div > svg { width: 100%; display: block; overflow: visible; }
+.hardware button {
+  position: absolute; right: 6%; bottom: 7%; width: 36px; height: 36px;
+  background: #0a131f; border: 1px solid var(--line); border-radius: 50%;
+  display: grid; place-items: center; color: var(--muted);
+}
+.hardware button:hover { color: var(--accent-2); border-color: currentColor; }
+.wafer { animation: float 5s ease-in-out infinite alternate; }
+.wafer-1 { animation-delay: -1.2s; }
+.wafer-2 { animation-delay: -2.4s; }
+.pulse-line { stroke-dasharray: 4 96; animation: travel 3.8s linear infinite; }
+.still .pulse-line, .still .wafer { animation-play-state: paused; }
+@keyframes float { from { transform: translateY(-9px); } to { transform: translateY(7px); } }
+@keyframes travel { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+
 /* Work and experience */
 .band { padding-block: 44px 52px; position: relative; }
 .band::before { content: ''; position: absolute; inset: 0 24px auto; height: 1px; background: var(--line-soft); }
@@ -155,6 +172,9 @@
   .intro__actions { gap: 9px; }
   .intro__actions .btn { font-size: 14px; padding: 11px 14px; gap: 7px; }
   .social { margin: 10px 0 0; }
+  .hardware { width: min(100%, 380px); margin: -4px auto 8px; }
+  .hardware button { right: 1%; }
+  .pulse-line { stroke-dasharray: 2 98; }
   .band, #contact { padding-block: 32px; }
   .band::before { inset-inline: 18px; }
   .band h2, .contact h2 { margin-bottom: 22px; gap: 10px; }
@@ -186,5 +206,6 @@
   .nav__cta .btn svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .wafer, .pulse-line { animation: none; }
   .social a:hover, .btn:active { transform: none; }
 }
