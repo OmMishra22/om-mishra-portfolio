@@ -1,3 +1,5 @@
+import { PaymentArt } from '@/components/sections/WorkArt'
+import { Reveal } from '@/components/ui/Reveal'
 import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { CaseStudyLayout, CsHero, CsSection, type TocItem } from '@/components/projects/CaseStudyLayout'
@@ -29,9 +31,11 @@ export default function SecurePayPage() {
         category="BACKEND ENGINEERING · FINTECH · DISTRIBUTED SYSTEMS"
         title="SecurePay Core"
         lead="How six Spring Boot services keep payments consistent through retries, timeouts and concurrent transfers."
+        visual={<div className="study-art" aria-hidden><PaymentArt /></div>}
         tags={
           <div className="tag-row">
             <a className="btn btn--primary btn--sm" href="#simulator">Try the simulator <ArrowDown size={15} aria-hidden /></a>
+            <a className="btn btn--sm" href="#architecture">Architecture <ArrowDown size={15} aria-hidden /></a>
             <a
               className="btn btn--sm"
               href={REPO_URL}
@@ -56,7 +60,7 @@ export default function SecurePayPage() {
             Built to solve the hard failure modes of payment systems: a service times out, a client retries, concurrent requests race for the same balance, or a sensitive reversal requires a second approver.
           </p>
           <div className="metrics">
-            {glance.map((g) => (<div className="metric" key={g.l}><div className="v">{g.v}</div><div className="l">{g.l}</div></div>))}
+            {glance.map((g) => (<Reveal className="metric" key={g.l}><div className="v">{g.v}</div><div className="l">{g.l}</div></Reveal>))}
           </div>
           <ul className="tag-row" style={{ marginTop: 18 }} aria-label="Technology">
             {glanceStack.map((t) => (<li className="chip" key={t}>{t}</li>))}
@@ -68,7 +72,7 @@ export default function SecurePayPage() {
           <TransactionSimulator />
         </CsSection>
 
-        <CsSection id="architecture" title="Architecture" lead="One public nginx gateway, six isolated Spring Boot services with database-per-service MySQL users, and Kafka for events.">
+        <CsSection id="architecture" title="Architecture" lead="One public nginx gateway routes requests to six Spring Boot services on a private Docker network. Kafka carries payment events.">
           <ArchitectureExplorer2 />
         </CsSection>
 

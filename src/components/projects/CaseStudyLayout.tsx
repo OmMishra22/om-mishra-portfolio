@@ -55,12 +55,16 @@ export function CsHero({ crumb, category, title, lead, meta, tags, visual }: { c
   return (
     <header className="cs-hero">
       <div className="container">
-        <div className="crumbs"><Link to="/">Home</Link><span>/</span><Link to="/#projects">Projects</Link><span>/</span><span>{crumb}</span></div>
-        <div className="mono tiny" style={{ color: 'var(--accent-2)', letterSpacing: '.08em', marginTop: 22 }}>{category}</div>
-        <h1>{title}</h1>
-        <p className="lead">{lead}</p>
-        {tags && <div style={{ marginTop: 18 }}>{tags}</div>}
-        {visual && <div style={{ marginTop: 28 }}>{visual}</div>}
+        <div className="study-intro">
+          <div>
+            <div className="crumbs"><Link to="/">Home</Link><span>/</span><Link to="/#projects">Projects</Link><span>/</span><span>{crumb}</span></div>
+            <div className="mono tiny" style={{ color: 'var(--accent-2)', letterSpacing: '.08em', marginTop: 22 }}>{category}</div>
+            <h1>{title}</h1>
+            <p className="lead">{lead}</p>
+            {tags && <div style={{ marginTop: 18 }}>{tags}</div>}
+          </div>
+          {visual}
+        </div>
         <div className="cs-meta">
           {meta.map((m) => (<div key={m.l}><div className="l">{m.l}</div><div className="v">{m.v}</div></div>))}
         </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Check, Circle, ExternalLink, Lock } from 'lucide-react'
 import {
   REPO_URL, apiExamples, challenges, endpointMethod, endpointStats, eventSteps, ledgerRules, ledgerSql, makerChecker, makerCheckerNote, notClaimed, observability, openItems,
@@ -17,24 +17,63 @@ export function ArchitectureExplorer2() {
   const s = services.find((x) => x.id === sel)!
   const peers = services.filter((x) => s.talksTo.includes(x.id))
   const [label, cls] = exposureTag[s.exposure]
+  const map = useRef<HTMLDivElement>(null)
+  const summary = useRef<HTMLDivElement>(null)
+
+  function pick(id: ServiceId) {
+    setSel(id)
+    // Keep the selection and its explanation in sight, even if only one
+    // edge of the diagram was visible when the visitor tapped it.
+    requestAnimationFrame(() => {
+      const panel = summary.current
+      const diagram = map.current
+      if (!panel || !diagram) return
+      const { top, bottom } = panel.getBoundingClientRect()
+      const mapTop = diagram.getBoundingClientRect().top
+      const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+        + parseFloat(getComputedStyle(diagram).scrollMarginTop)
+      if (top >= inset && bottom <= window.innerHeight - 8) return
+      if (bottom - mapTop <= window.innerHeight - inset - 8) {
+        diagram.scrollIntoView({ block: 'start' })
+      } else {
+        panel.scrollIntoView({ block: 'nearest' })
+      }
+    })
+  }
+
   return (
-    <div className="explorer explorer--stack">
-      <div className="card" style={{ padding: 14 }}>
-        <ServiceDiagram picked={sel} active={[sel]} onPick={setSel} label="Interactive SecurePay Core architecture. Select a service." />
-        <p className="muted tiny" style={{ margin: '8px 4px 0' }}>Select a service. Only the gateway is published to the host; the gateway also routes to the config and notification services; those edges are omitted to keep the diagram readable.</p>
+    <div className="service-explorer">
+      <div ref={map} className="service-map">
+        <p>Select a component to explore its role</p>
+        <ServiceDiagram picked={sel} onPick={pick} label="Interactive SecurePay Core architecture" />
       </div>
-      <aside className="panel panel--cols" aria-live="polite">
-        <div className="tag-row kind">
-          <span className={`tag ${cls}`}>{label}</span>
-          {s.adr && <span className="tag">{s.adr}</span>}
+      <aside className="service-info">
+        <div ref={summary} className="service-summary" aria-live="polite" aria-atomic="true">
+          <div className="selection" key={s.id}>
+            <div className="service-heading">
+              <h3>{s.name}</h3>
+              <span className={`tag ${cls}`}>{label}</span>
+            </div>
+            <p>{s.summary}</p>
+            <div className="label">Role in a payment</div>
+            <p>{s.role}</p>
+          </div>
         </div>
-        <h3>{s.name}</h3>
-        <p className="muted" style={{ margin: '8px 0 16px' }}>{s.summary}</p>
-        <div className="kv">
-          <div><div className="label">Responsibilities</div><ul>{s.responsibilities.map((r) => (<li key={r}>{r}</li>))}</ul></div>
-          {peers.length > 0 && (<div><div className="label">Talks to</div><div className="tag-row">{peers.map((p) => (<button className="chip" key={p.id} onClick={() => setSel(p.id)}>{p.name}</button>))}</div></div>)}
-          <div><div className="label">Role in a payment</div><p className="muted small" style={{ margin: 0 }}>{s.role}</p></div>
-        </div>
+        {peers.length > 0 && (
+          <div className="connections">
+            <div className="label">Talks to</div>
+            <div className="tag-row">{peers.map(p => (
+              <button className="chip" key={p.id} onClick={() => pick(p.id)}>{p.name}</button>
+            ))}</div>
+          </div>
+        )}
+        <details key={s.id} className="service-more">
+          <summary>Responsibilities</summary>
+          <div className="kv">
+            <ul>{s.responsibilities.map(r => <li key={r}>{r}</li>)}</ul>
+            {s.adr && <span className="mono tiny muted">{s.adr}</span>}
+          </div>
+        </details>
       </aside>
     </div>
   )

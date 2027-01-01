@@ -11,6 +11,8 @@ export function TransactionSimulator() {
   const [step, setStep] = useState(-1) // -1 = not started
   const [playing, setPlaying] = useState(false)
   const timer = useRef<number>()
+  const stage = useRef<HTMLDivElement>(null)
+  const showStage = () => stage.current?.scrollIntoView({ block: 'nearest' })
   const sc = scenarios[si]
   const cur: SimStep | undefined = step >= 0 ? sc.steps[step] : undefined
   const done = step >= sc.steps.length - 1
@@ -23,8 +25,8 @@ export function TransactionSimulator() {
   }, [playing, step, done])
 
   const reset = (nextScenario = si) => { setPlaying(false); setStep(-1); setSi(nextScenario) }
-  const next = () => { if (!done) setStep((s) => s + 1) }
-  const play = () => { if (done) setStep(-1); setPlaying(true); setStep((s) => (s < 0 || done ? 0 : s + 1)) }
+  const next = () => { showStage(); if (!done) setStep((s) => s + 1) }
+  const play = () => { showStage(); if (done) setStep(-1); setPlaying(true); setStep((s) => (s < 0 || done ? 0 : s + 1)) }
 
   const a = cur?.a ?? sc.start?.a ?? simBalances.a
   const b = cur?.b ?? sc.start?.b ?? simBalances.b
@@ -42,16 +44,18 @@ export function TransactionSimulator() {
         ))}
       </div>
       <div className="sim__main">
-        <div className="sim__stage">
+        <div ref={stage} className="sim__stage">
           <div className="sim__ctrl">
             <button className="btn btn--sm btn--primary" onClick={playing ? () => setPlaying(false) : play}>
               {playing ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />} {playing ? 'Pause' : step < 0 ? 'Run scenario' : done ? 'Replay' : 'Resume'}
             </button>
             <button className="btn btn--sm" onClick={() => { setPlaying(false); next() }} disabled={done}><StepForward size={14} aria-hidden /> Step</button>
             <button className="btn btn--sm" onClick={() => reset()}><RotateCcw size={14} aria-hidden /> Reset</button>
-            <span className="tag badge">mock data</span>
           </div>
-          <p className="muted small" style={{ margin: '0 0 12px' }}>{sc.blurb}</p>
+          <div className="sim-progress">
+            <span className="mono">{step + 1} / {sc.steps.length}</span>
+            <span key={step} className="selection">{cur ? serviceName(cur.service) + ' · ' + cur.result : sc.blurb}</span>
+          </div>
           <ServiceDiagram active={cur?.nodes} bad={cur?.bad ? [cur.service] : []} label="Service interaction diagram for the selected scenario" />
           <div className="stepper" aria-hidden>
             {sc.steps.map((s, i) => (<i key={i} className={cx(i <= step && 'on', i <= step && s.bad && 'bad')} />))}
@@ -82,8 +86,8 @@ export function TransactionSimulator() {
           )}
           </div><div>
           <div className="balances" aria-label="Mock account balances" style={{ marginTop: 0 }}>
-            <div className="bal"><div className="l">Sender (mock)</div><div className="v">{a.toFixed(2)}</div></div>
-            <div className="bal"><div className="l">Receiver (mock)</div><div className="v">{b.toFixed(2)}</div></div>
+            <div className="bal"><div className="l">Sender (mock)</div><div key={a} className="v selection">{a.toFixed(2)}</div></div>
+            <div className="bal"><div className="l">Receiver (mock)</div><div key={b} className="v selection">{b.toFixed(2)}</div></div>
           </div>
           <div className="log" aria-label="Event log">
             {log.length === 0 ? <div>idle</div> : log.map((s, i) => (

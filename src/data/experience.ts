@@ -3,6 +3,7 @@ import type { ExperienceItem } from '@/types'
 export const company = {
   name: 'Profinch Solutions Pvt. Ltd.',
   role: 'Software Developer',
+  tenure: '1.5+ years · Profinch Solutions (full-time after 6-month internship)',
   period: 'March 2025 – Present',
   note: 'Oracle Banking (FLEXCUBE, Supply Chain Finance) · Full-time after 6-month internship.',
 }

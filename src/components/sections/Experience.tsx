@@ -10,12 +10,12 @@ export function Experience() {
       <Reveal className="career">
         <div id="about">
           <h3>{company.role}</h3>
-          <p>{company.name}</p>
+          <p>{company.tenure}</p>
           <span className="muted">{company.period}</span>
           <p className="education"><GraduationCap size={19} /> B.Tech, NIT Warangal · 2025</p>
         </div>
         <div>
-          <p className="muted">After a six-month internship, I joined Profinch full-time. I build banking workflows with Spring Boot and Oracle PL/SQL, from transaction validation to deployment.</p>
+          <p className="muted">I build banking workflows with Spring Boot and Oracle PL/SQL, from transaction validation to deployment.</p>
           <Accordion title="Responsibilities and results">
             {responsibilities.map(r => (
               <div key={r.title}>
