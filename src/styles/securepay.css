@@ -1,0 +1,114 @@
+/* Case study */
+.cs-hero { overflow: clip; }
+.study-intro { display: grid; grid-template-columns: 1fr 32%; gap: 5%; align-items: center; }
+.study-art { position: relative; aspect-ratio: 1.35; }
+.study-art::before {
+  content: ''; position: absolute; inset: -24px;
+  background: radial-gradient(ellipse, #138dba4d, transparent 68%),
+    repeating-linear-gradient(30deg, transparent 0 30px, #6edbff33 31px, transparent 32px),
+    repeating-linear-gradient(-30deg, transparent 0 30px, #6edbff33 31px, transparent 32px);
+  mask-image: radial-gradient(ellipse, black 24%, transparent 72%);
+}
+.study-art .work-art { position: static; width: 100%; height: 100%; transform: none; filter: drop-shadow(0 18px 14px #020d1b85); }
+.study-art:hover .work-art { transform: translateY(-6px) rotate(5deg); }
+.cs-hero h1 { color: var(--text); font-weight: 600; font-size: clamp(42px, 5.4vw, 70px); }
+.cs-hero .lead { max-width: 58ch; }
+.cs-meta .v { font-size: 20px; font-weight: 500; }
+.metric .v, .cs-toc a.is-active { color: var(--accent-2); }
+.cs-toc a.is-active { border-color: currentColor; background: linear-gradient(90deg, #1c756731, transparent); }
+.cs-toc a { transition: background .2s, color .2s; }
+.cs-section h2 { font-size: clamp(30px, 3.3vw, 38px); }
+.cs-section .lead { margin-bottom: 20px; }
+.service-explorer, .sim__main {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(295px, 1fr);
+  align-items: start; gap: 16px;
+}
+.service-map, .sim__stage, .service-info, .sim__main .panel {
+  border: 1px solid var(--line); border-radius: 15px; padding: 17px; overflow: clip;
+  background: var(--card);
+}
+.service-info, .sim__main .panel { background: var(--bg-2); }
+.service-map p { text-align: center; font-size: 14px; color: var(--muted); margin: 0 0 20px; }
+.service-info { border-top: 2px solid var(--accent-2); }
+.service-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.service-heading h3 { font-size: 20px; }
+.service-info p { font-size: 15px; line-height: 1.45; color: #c1cfe0; margin-bottom: 14px; }
+.service-info .label { margin-bottom: 4px; }
+.service-info .chip { padding: 5px 8px; font: 500 14px var(--font-body); }
+.service-info .chip:hover { color: var(--accent-2); border-color: currentColor; }
+.service-more { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.service-more summary { cursor: pointer; font-size: 15px; color: var(--accent-2); }
+.service-more .kv { margin-top: 12px; gap: 8px; }
+.service-summary { scroll-margin-block: 12px; }
+.sim__stage { position: sticky; top: calc(var(--nav-h) + 12px); }
+.sim-progress { display: flex; gap: 10px; align-items: center; font-size: 14px; line-height: 1.35; min-height: 40px; margin-bottom: 14px; }
+.sim-progress .mono { color: var(--accent-2); flex: none; }
+.sim__cols { grid-template-columns: minmax(0,1fr); gap: 14px; }
+.sim__cols .bal { padding: 10px; }
+.sim__cols .bal .v { font-size: 20px; }
+.sim__main .panel { overflow-wrap: anywhere; }
+.sim__main .log { max-height: 140px; }
+.sim__tabs .chip[aria-pressed=true] { background: #0b2729; border-color: #287c72; color: var(--accent-2); }
+@media (min-width: 1061px) {
+  .cs-layout { grid-template-columns: 190px minmax(0,1fr); gap: 28px; }
+}
+@media (max-width: 1060px) {
+  .service-map, .sim__stage, .service-summary { scroll-margin-top: 72px; }
+  .sim__stage { top: calc(var(--nav-h) + 76px); }
+}
+@media (max-width: 800px) {
+  .service-explorer, .sim__main { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .service-map, .sim__stage { padding: 12px; }
+  .service-map p { margin: 0 0 12px; font-size: 13px; }
+  #architecture, #simulator { padding-top: 24px; }
+  #architecture .lead, #simulator .lead { font-size: 15px; line-height: 1.45; margin-bottom: 14px; }
+  #architecture h2, #simulator h2 { margin-bottom: 8px; }
+  .service-heading h3 { font-size: 18px; }
+  .service-info { padding: 14px; }
+  .service-info p { font-size: 14px; }
+  .service-explorer .svc-svg, .sim .svc-svg { max-width: 435px; margin-inline: auto; }
+  .sim__stage { position: static; }
+  .sim__ctrl .btn { font-size: 13px; gap: 5px; padding-inline: 10px; }
+  .sim__ctrl { margin-bottom: 6px; }
+  .study-intro { grid-template-columns: 1fr; gap: 0; position: relative; }
+  .study-art { position: absolute; top: 0; right: 0; width: 25%; pointer-events: none; }
+  .study-intro .mono { max-width: 68%; }
+  .study-intro h1 { max-width: 75%; }
+  .cs-meta .v { font-size: 16px; }
+}
+@media (max-width: 480px) {
+  .study-art { top: 29px; }
+  .study-intro h1 { font-size: 36px; }
+}
+@media (max-height: 690px) and (max-width: 800px) {
+  .cs-mtoc__btn { padding-block: 7px; }
+  .cs-mtoc__k { display: none; }
+  .service-map, .sim__stage, .service-summary, .cs-section { scroll-margin-top: 40px; }
+  .service-explorer .svc-svg { max-width: 285px; }
+  .service-info { padding: 10px 12px; }
+  .service-info p { line-height: 1.35; }
+  .service-explorer { gap: 8px; }
+  .service-map { padding: 6px; }
+  .service-map p { margin-bottom: 5px; }
+  .service-heading, .service-info p { margin-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-art:hover .work-art { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .selection { animation: select-in .26s ease-out; }
+  .study-art { animation: cards-in .8s ease-out; }
+}
+@keyframes select-in { from { opacity: .55; transform: translateY(5px); } }
+@keyframes cards-in { from { opacity: 0; transform: translateY(12px) rotate(-9deg); } }
+
+/* Larger text keeps the two-dimensional diagram readable at narrow widths. */
+.svc-node text { font-size: 17px; }
+.svc-node text.s { font-size: 12px; fill: var(--muted); }
+.svc-node.is-clickable:focus:not(:focus-visible) { outline: none; }
+.svc-edge { stroke: #60799c; stroke-width: 1.6; }
+@media (max-width: 480px) {
+  .svc-node text { font-size: 19px; }
+  .svc-node text.s { font-size: 14px; }
+  .net-label { font-size: 12px; }
+}

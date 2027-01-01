@@ -82,11 +82,10 @@ export function Contact() {
   return (
     <section id="contact" className="section" aria-labelledby="contact-h">
       <div className="container contact">
-        <div className="eyebrow"><span className="num">05</span><span>Contact</span></div>
         <div className="contact__grid">
           <div>
-            <h2 id="contact-h">Let’s start a conversation.</h2>
-            <p className="section-lead">If you have an opportunity, a project idea or simply want to discuss engineering, feel free to reach out.</p>
+            <h2 id="contact-h">Get in touch</h2>
+            <p className="section-lead">Have a role or a project in mind? Send me a message or connect directly.</p>
             <div className="contact__links">
               <a className="btn" href={`mailto:${profile.email}`}><Mail size={16} aria-hidden /> {profile.email}</a>
               <a className="btn" href={profile.linkedin} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("linkedin_click", { location: "contact_section" })}><Linkedin size={16} aria-hidden /> LinkedIn</a>
@@ -125,7 +124,7 @@ export function Contact() {
             </div>
             <div className="cform__field">
               <label htmlFor="c-message">Message <span aria-hidden>*</span></label>
-              <textarea id="c-message" ref={refs.message} name="message" rows={6} maxLength={5000} required value={values.message} onChange={(e) => set('message', e.target.value)} {...err('message')} />
+              <textarea id="c-message" ref={refs.message} name="message" rows={4} maxLength={5000} required value={values.message} onChange={(e) => set('message', e.target.value)} {...err('message')} />
               {msg('message')}
             </div>
             <div className="cform__trap" aria-hidden="true">

@@ -13,19 +13,10 @@ export const profile: ProfileData = {
   linkedin: 'https://www.linkedin.com/in/om-mishra-b487b6223',
   hackerrank: 'https://www.hackerrank.com/profile/mishraom4321',
   resumeHref: '/documents/Om-Mishra-Resume.pdf',
-  heroHeadline: ['Building reliable software for', 'complex financial systems.'],
+  heroHeadline: 'Backend Engineer',
   heroDescription:
-    'Backend Software Engineer at Profinch Solutions with 1.5+ years of experience building enterprise banking systems in Java, Spring Boot, and Oracle PL/SQL. Creator of SecurePay Core, a six-service payments platform designed for financial correctness.',
+    'I build banking software at Profinch Solutions with Java, Spring Boot and Oracle. I also design distributed payment systems.',
   siteUrl: 'https://om-mishra-portfolio-two.vercel.app',
 }
 
-export const snapshot = [
-  { label: 'Experience', value: '1.5+ years · Profinch Solutions (full-time after 6-month internship)' },
-  { label: 'Education', value: 'B.Tech, NIT Warangal (2021 – 2025)' },
-  { label: 'Core Stack', value: 'Java 17 · Spring Boot 3 · Oracle PL/SQL · MySQL · Kafka · Docker' },
-]
-
-export const facts: string[] = [
-  'Solved 200+ DSA problems across LeetCode and other coding platforms',
-  '5-Star in SQL on HackerRank',
-]
+export const facts = ['200+ DSA problems solved', '5-star SQL on HackerRank']
